@@ -50,12 +50,9 @@
             aria-describedby="all_questions_done-description--{{compound.name}}"
             hidden
         >
-            <h2 id="all_questions_done-title--{{compound.name}}">You can finish the triage now</h2>
-            <p id="all_questions_done-description--{{compound.name}}">Based on your answers so far, we recommend rejecting this application. You don't need to answer the
-                remaining questions and can finish the triage now. However, you can continue reviewing the application
-                if you prefer.
-            </p>
-            <a class="button" href="{{ url_for('workflow.triage_form', application_id=application.id) }}">Go to overview</a>
+            <h2 id="all_questions_done-title--{{compound.name}}">You answered all the questions</h2>
+            <p id="all_questions_done-description--{{compound.name}}">Go to overview page to finish triage.</p>
+            <a class="button button--cta" href="{{ url_for('workflow.triage_form', application_id=application.id) }}">Go to overview</a>
         </div>
         <div class="banner container"
             id="triage_recommendation--{{compound.name}}"
