@@ -16,6 +16,7 @@ doaj.triage.Recommendation = class {
         this.recommendation = recommendation;
         if (recommendation && recommendation.code === "reject") {
             doaj.triage.questions.showRejectionRecommendedBanners();
+            doaj.triage.questions.currentQuestion.scrollTo();
         } else {
             this.wasAnnouncedBefore = false;
             doaj.triage.questions.hideRejectionRecommendedBanners();
@@ -379,6 +380,12 @@ doaj.triage.questions.showAllQuestionsDoneBanner = function () {
     );
 }
 
+doaj.triage.questions.hideAllQuestionsDoneBanner = function () {
+    doaj.triage.questions.AllQuestionsDoneSections._hide();
+    doaj.triage.questions.goToOverviewSRLinks._hide();
+    $("#triage-announcement").text();
+}
+
 
 
 
@@ -617,6 +624,7 @@ doaj.triage.questions.Question = class {
 
     changeAnswer() {
         this.$answerInput.prop("checked", false);
+        doaj.triage.questions.hideAllQuestionsDoneBanner();
         this.$answerInput.parent()._show();
         this.$headerBtn.find(".answer-icon").remove();
 
@@ -728,6 +736,7 @@ doaj.triage.questions.Question = class {
         }
         else {
             doaj.triage.questions.showAllQuestionsDoneBanner();
+            this.scrollTo();
         }
     }
 

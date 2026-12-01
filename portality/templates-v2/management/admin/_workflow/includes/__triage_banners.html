@@ -1,0 +1,29 @@
+<div class="banner"
+     id="all_questions_done--{{compound.name}}"
+     aria-labelledby="all_questions_done-title--{{compound.name}}"
+     aria-describedby="all_questions_done-description--{{compound.name}}"
+     hidden
+>
+    <h2 id="all_questions_done-title--{{compound.name}}">You answered all the questions</h2>
+    <p id="all_questions_done-description--{{compound.name}}">Go to overview page to finish triage.</p>
+    <a class="button button--cta" href="{{ url_for('workflow.triage_form', application_id=application.id) }}">Go to
+        overview</a>
+</div>
+<div class="banner container"
+     id="triage_recommendation--{{compound.name}}"
+     aria-labelledby="triage_recommendation-title--{{compound.name}}"
+     aria-describedby="triage_recommendation-description--{{compound.name}}"
+     hidden
+>
+    <h2 id="triage-recommendation_title--{{compound.name}}">You can finish the triage now</h2>
+    <p id="triage-recommendation_description--{{compound.name}}">Based on your answers so far, we recommend rejecting
+        this application. You don't need to answer the
+        remaining questions and can finish the triage now. However, you can continue reviewing the application
+        if you prefer.
+    </p>
+    <a class="button button--cta"
+       href="{{ url_for('workflow.workflow_item_overview', application_id=application.id) }}">Go to overview</a>
+    <button id="dismiss_recommendation_banner--{{ compound.name }}" class="alert__close" type="button">Dismiss and
+        continue triage
+    </button>
+</div>
