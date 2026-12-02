@@ -26,7 +26,7 @@ import re
 from datetime import datetime
 
 from portality import lock, constants
-from portality.lib import dates
+from portality.lib import csv_utils, dates
 from portality.core import app
 from portality.models import Journal, Account
 from portality.crosswalks import journal_questions
@@ -37,6 +37,8 @@ from portality.forms.application_forms import ApplicationFormFactory
 
 from portality.bll import DOAJ
 from portality.bll.exceptions import AuthoriseException
+from portality.bll.services.application import CSVValidationReport
+from portality.ui.messages import Messages
 
 SYSTEM_ACCOUNT = {
     "email": "steve@cottagelabs.com",
@@ -46,6 +48,12 @@ SYSTEM_ACCOUNT = {
 }
 
 sys_acc = Account(**SYSTEM_ACCOUNT)
+
+
+def has_blocking_warnings(report: CSVValidationReport) -> bool:
+    """ Warnings other than 'no data change' - unchanged records are simply skipped by this script.
+    Only called when there are no errors, so every entry is a warning. """
+    return any(msg != Messages.JOURNAL_CSV_VALIDATE__NO_DATA_CHANGE for _, msg in report.all_errors)
 
 
 def confirm_prompt():
@@ -65,7 +73,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("-a", "--account", help="Account ID of the user to import as")
     group.add_argument('-s', '--sys', help="Validate and create URs using the system user (for admin / batch uploads)", action='store_true')
-    group.add_argument('-p', '--prefix', help="Read the account by splitting the filename (supplied as e.g. 12341234.publisher_doajupload.csv)", action='store_true')
+    group.add_argument('-p', '--prefix', help="Read the account by splitting the filename (supplied as e.g. 12341234~~publisher_doajupload.csv or ABCD-DEFG~~journal-update.csv)", action='store_true')
 
     parser.add_argument("-d", "--dry-run", help="Run this script without actually making index changes", action='store_true')
     parser.add_argument("-m", "--manual-review", help="Don't finalise the update requests, instead leave open for manual review.", action='store_true')
@@ -105,7 +113,7 @@ if __name__ == "__main__":
     if args.sys:
         acc = sys_acc
     else:
-        found_account_name = re.split(r'[._-]', os.path.basename(args.infile))[0] if args.prefix else args.account
+        found_account_name = re.split(r'~~', os.path.basename(args.infile))[0] if args.prefix else args.account
         print(f'Creating Update Requests as account {found_account_name}')
 
         acc = Account.pull(found_account_name)
@@ -116,7 +124,7 @@ if __name__ == "__main__":
 
     appSvc = DOAJ.applicationService()
     validation_results = appSvc.validate_update_csv(args.infile, acc)
-    if validation_results.has_errors_or_warnings():
+    if validation_results.has_errors() or has_blocking_warnings(validation_results):
         print(f'ERROR: CSV validation failed with warnings or errors.')
         print(validation_results.json(indent=2))
 
@@ -145,13 +153,13 @@ if __name__ == "__main__":
         row_ix = 1
 
         # ~~ ->$JournalUpdateByCSV:Feature ~~
-        for row in reader:
+        for row in csv_utils.trim_trailing_empty_rows(reader):
             row_ix += 1
             print(f'\n***\nCSV row {row_ix}')
             assert isinstance(row, dict)
 
             # Skip empty rows
-            if not any(row.values()):
+            if csv_utils.is_empty_row(row):
                 print("Skipping empty row.")
                 continue
 
