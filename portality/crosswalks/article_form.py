@@ -95,11 +95,11 @@ class ArticleFormXWalk(object):
         if elocation is not None and elocation != "":
             bibjson.add_identifier(bibjson.ELOCATION, elocation)
         for subfield in form.other_identifiers:
-            if (subfield.form.type.data is not None and subfield.form.type.data != "" and
-                subfield.form.id.data is not None and subfield.form.id.data != ""):
-                id_typ = subfield.form.type.data
-                id_val = subfield.form.id.data
-                bibjson.add_identifier(id_typ, id_val)
+            id_typ = cls.other_identifier_type(subfield.form)
+            id_val = (subfield.form.id.data or "").strip()
+            # the DOI/ISSNs/eLocation have their own fields and must not be overwritten from here
+            if id_typ and id_val and id_typ not in bibjson.NAMED_IDENTIFIERS:
+                bibjson.add_other_identifier(id_typ, id_val)
 
         # add the journal info if requested
         if add_journal_info:
@@ -165,22 +165,28 @@ class ArticleFormXWalk(object):
         elocation = bibjson.get_one_identifier(bibjson.ELOCATION)
         if elocation:
             form.elocation.data = elocation
-        other_identifiers = []
-        for each_id in bibjson.get_identifiers():
-            if not each_id['type'] in bibjson.NAMED_IDENTIFIERS:
-                other_identifiers.append(each_id)
+        other_identifiers = bibjson.other_identifiers
         if other_identifiers:
             for i in range(len(form.other_identifiers)):
                 form.other_identifiers.pop_entry()
             for i in other_identifiers:
-                id_form = OtherIdentifierForm()
-                if "type" in i:
-                    id_form.type = i["type"]
+                id_type = i.get("type", "")
+                if id_type in bibjson.IDENTIFIER_TYPES:
+                    id_types, type_name = id_type, id_type
                 else:
-                    id_form.type = ""
-                if "id" in i:
-                    id_form.id = i["id"]
-                else:
-                    id_form.id = ""
-                form.other_identifiers.append_entry(id_form)
+                    # "other": the free-text type field holds the identifier's name
+                    id_types, type_name = bibjson.OTHER, i.get("other_name", "")
+                # a dict (rather than a form object) so FormField populates each field by name
+                form.other_identifiers.append_entry({"id_types": id_types, "type": type_name, "id": i.get("id", "")})
+
+    @classmethod
+    def other_identifier_type(cls, subform):
+        """
+        The identifier type for one OtherIdentifierForm entry: the dropdown value for a known type,
+        or the free-text type when "other" (or nothing) is selected. Lower-cased and stripped.
+        """
+        selected = (subform.id_types.data or "").strip().lower()
+        if selected and selected != "other":
+            return selected
+        return (subform.type.data or "").strip().lower()
 

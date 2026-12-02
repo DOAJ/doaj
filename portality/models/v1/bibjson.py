@@ -1,3 +1,4 @@
+from portality import constants
 from portality.lib import dataobj
 from portality.models.v1 import shared_structs
 
@@ -6,8 +7,11 @@ class GenericBibJSON(dataobj.DataObj):
     P_ISSN = "pissn"
     E_ISSN = "eissn"
     DOI = "doi"
-    IDENTIFIER_TYPES = ['handle', 'ark', 'doi', 'urn', 'dor', 'purl']
-    ELOCATION = 'e-location'
+    # identifier types which may be added alongside the DOI/ISSNs; anything else is stored as OTHER
+    IDENTIFIER_TYPES = constants.ARTICLE_OTHER_IDENT_TYPES
+    ELOCATION = constants.IDENT_TYPE_ELOCATION
+    OTHER = constants.IDENT_TYPE_OTHER
+    # identifiers with their own dedicated field, which can't be supplied as an "other" identifier
     NAMED_IDENTIFIERS = [P_ISSN, E_ISSN, DOI, ELOCATION]
 
     # allowable values for the url types
@@ -46,6 +50,28 @@ class GenericBibJSON(dataobj.DataObj):
     def add_identifier(self, idtype, value):
         self._delete_from_list("identifier", matchsub={"type": idtype})
         idobj = {"type" : idtype, "id" : self._normalise_identifier(idtype, value)}
+        self._add_to_list_with_struct("identifier", idobj)
+
+    def add_other_identifier(self, idtype, value):
+        """
+        Append an identifier without removing existing identifiers of the same type, so that an
+        article can carry several identifiers of e.g. type "handle". Exact duplicates are ignored.
+
+        idtype is one of IDENTIFIER_TYPES, or any other name: those are stored with type OTHER and
+        the name in "other_name" (no name, or "other" itself, stores an unnamed OTHER identifier).
+        """
+        idtype = (idtype or "").strip().lower()
+        if idtype in self.IDENTIFIER_TYPES:
+            idobj = {"type": idtype, "id": value}
+        else:
+            idobj = {"type": self.OTHER, "id": value}
+            if idtype and idtype != self.OTHER:
+                idobj["other_name"] = idtype
+
+        for existing in self.get_identifiers():
+            if (existing.get("type") == idobj["type"] and existing.get("id") == idobj["id"]
+                    and existing.get("other_name") == idobj.get("other_name")):
+                return
         self._add_to_list_with_struct("identifier", idobj)
 
     def get_identifiers(self, idtype=None):

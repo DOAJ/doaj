@@ -115,6 +115,9 @@ class OAI_DC_Article(OAI_DC):
 
         # all the external identifiers (ISSNs, etc)
         for identifier in bibjson.get_identifiers():
+            # an eLocation ID (e.g. "e123") only means something within its journal issue, so isn't an identifier here
+            if identifier.get("type") == bibjson.ELOCATION:
+                continue
             idel = etree.SubElement(oai_dc, self.DC + "identifier")
             set_text(idel, identifier.get("id"))
 

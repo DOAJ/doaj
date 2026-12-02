@@ -43,6 +43,19 @@ IDENT_TYPE_DOI = "doi"
 IDENT_TYPE_PISSN = "pissn"
 IDENT_TYPE_EISSN = "eissn"
 ALLOWED_ARTICLE_IDENT_TYPES = [IDENT_TYPE_DOI, IDENT_TYPE_PISSN, IDENT_TYPE_EISSN]
+
+# additional article identifiers (#2611). Not yet accepted/exposed by the API, which still uses
+# ALLOWED_ARTICLE_IDENT_TYPES; the model stores ALLOWED_ARTICLE_MODEL_IDENT_TYPES
+IDENT_TYPE_HANDLE = "handle"
+IDENT_TYPE_ARK = "ark"
+IDENT_TYPE_URN = "urn"
+IDENT_TYPE_DOR = "dor"
+IDENT_TYPE_PURL = "purl"
+IDENT_TYPE_ELOCATION = "e-location"
+IDENT_TYPE_OTHER = "other"  # the identifier's name is held in the identifier's "other_name" field
+ARTICLE_OTHER_IDENT_TYPES = [IDENT_TYPE_HANDLE, IDENT_TYPE_ARK, IDENT_TYPE_URN, IDENT_TYPE_DOR, IDENT_TYPE_PURL]
+ALLOWED_ARTICLE_MODEL_IDENT_TYPES = (ALLOWED_ARTICLE_IDENT_TYPES + ARTICLE_OTHER_IDENT_TYPES +
+                                     [IDENT_TYPE_ELOCATION, IDENT_TYPE_OTHER])
 LINK_TYPE_FULLTEXT = "fulltext"
 
 # ~~-> Todo:Service~~

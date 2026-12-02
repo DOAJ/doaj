@@ -301,6 +301,10 @@ class OutgoingArticleDO(dataobj.DataObj, swagger.SwaggerSupport):
         if "end_page" in dat["bibjson"]:
             dat["bibjson"].get("journal", {})["end_page"] = dat["bibjson"]["end_page"]
             del dat["bibjson"]["end_page"]
+        # the API does not (yet) expose the additional identifier types the model can hold
+        if "identifier" in dat["bibjson"]:
+            dat["bibjson"]["identifier"] = [i for i in dat["bibjson"]["identifier"]
+                                            if i.get("type") in constants.ALLOWED_ARTICLE_IDENT_TYPES]
         return cls(dat)
     
     @classmethod

@@ -569,11 +569,18 @@ class OtherIdentifierForm(Form):
     # WTForms choices are (value, label) - value is what actually gets submitted, so it
     # must stay lower-case to match bibjson.GenericBibJSON.IDENTIFIER_TYPES / add_identifier
     choices = [('', 'Select type')]
+    # the DOI has its own field on the form, and is not one of IDENTIFIER_TYPES
     choices += [(i, i.upper()) for i in bibjson.GenericBibJSON.IDENTIFIER_TYPES]
     choices += [('other', 'Other')]
     id_types = DOAJSelectField("Type of identifier", [validators.Optional()], choices=choices, default="" )
     type = StringField("Type", [validators.Optional(), NoScriptTag()])
     id = StringField("ID", [validators.Optional(), NoScriptTag()])
+
+    def validate_id(self, field):
+        # WTForms inline validator: check the value against the format of the selected identifier type
+        idtype = ArticleFormXWalk.other_identifier_type(self)
+        if field.data and not regex.is_valid_article_identifier(idtype, field.data):
+            raise validators.ValidationError(Messages.ARTICLE_IDENTIFIER_FORMAT_HINTS.get(idtype, "Invalid identifier"))
 
 
 class ArticleForm(Form):
@@ -712,7 +719,7 @@ class MetadataForm(FormContext):
             keep = []
             while len(self.form.other_identifiers.entries) > 0:
                 entry = self.form.other_identifiers.pop_entry()
-                if entry.short_name == "other_identifiers-" + kwargs["remove_other_identifier"]:
+                if entry.short_name == "other_identifiers-" + kwargs["remove_other_identifiers"]:
                     break
                 else:
                     keep.append(entry)
@@ -720,15 +727,18 @@ class MetadataForm(FormContext):
                 self.form.other_identifiers.append_entry(keep.pop().data)
 
     def _validate_other_identifiers(self):
-        errors = 0
+        """
+        Each identifier row must have both a type and a value (or neither), and the type must not be
+        one which has its own field on the form (DOI, ISSNs, eLocation).
+        """
         for entry in self.form.other_identifiers.entries:
-            typ = entry.data.get("type")
-            id = entry.data.get("id")
-            if typ is not None and typ != "" and (id is None or id == "") :
-                errors += 1
-            elif id is not None and id != "" and (typ is None or typ == ""):
-                errors += 1
-        return errors == 0
+            typ = ArticleFormXWalk.other_identifier_type(entry.form)
+            id_val = (entry.form.id.data or "").strip()
+            if bool(typ) != bool(id_val):
+                return False
+            if typ in bibjson.GenericBibJSON.NAMED_IDENTIFIERS:
+                return False
+        return True
 
     def blank_form(self):
         self.form = ArticleForm()
@@ -750,7 +760,10 @@ class MetadataForm(FormContext):
         if not self._validate_authors():
             self.author_error = True
         if not self._validate_other_identifiers():
+            # unlike the author check, fail validation so the article isn't saved without the identifier
             self.other_identifier_error = True
+            self.form.validate()  # still populate the per-field errors for display
+            return False
         if not self.form.validate():
             return False
         return True

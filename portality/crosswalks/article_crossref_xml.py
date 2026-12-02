@@ -14,6 +14,8 @@ class CrossrefXWalk442(object):
     """
     format_name = "crossref442"
     NS = {'x': 'http://www.crossref.org/schema/4.4.2', 'j': 'http://www.ncbi.nlm.nih.gov/JATS1'}
+    # publisher_item types (lower-cased) which are stored as the article's eLocation ID
+    ELOCATION_TYPES = ["elocator", "e-location", "elocation", "elocation-id"]
 
     """
     Example record:
@@ -291,32 +293,26 @@ class CrossrefXWalk442(object):
         # Both item_number and identifier have a type attribute which is free text.
         # ToDO - Do we need to differentiate between item_number and other identifiers?
         publisher_item = record.find("x:publisher_item", self.NS)
-        if publisher_item is not None:
-            ans = []
-            ans1 = publisher_item.findall("x:item_number", self.NS)
-            ans2 = publisher_item.findall("x:identifier", self.NS)
-            if ans1 is not None:
-                ans = ans + ans1
-            if ans2 is not None:
-                ans = ans + ans2
-            for an in ans:
-                typ = None
-                typ1 = an.attrib["item_number_type"]
-                typ2 = an.attrib["id_type"]
-                if typ1:
-                    typ = typ1
-                elif typ2:
-                    typ = typ2
-                if typ and typ.lower() in ["eLocator", "e-location"]:
-                    bibjson.add_identifier(bibjson.ELOCATION, an[0].text.upper())
-                elif typ and typ.lower() in bibjson.IDENTIFIER_TYPES:
-                    bibjson.add_identifier(typ.lower(), an[0].text.upper())
-                elif typ:
-                    # TODO - Do we capture identifiers of other types?
-                    bibjson.add_identifier(typ.lower(), an[0].text.upper())
-                else:
-                    # TODO - Do we capture identifiers of unknown type?
-                    bibjson.add_identifier('other', an[0].text.upper())
+        if publisher_item is None:
+            return
+
+        elements = (publisher_item.findall("x:item_number", self.NS) +
+                    publisher_item.findall("x:identifier", self.NS))
+        for el in elements:
+            # item_number carries its type in item_number_type, identifier in id_type; both are optional
+            value = (el.text or "").strip()
+            if value == "":
+                continue
+            typ = (el.get("item_number_type") or el.get("id_type") or "").strip().lower()
+
+            if typ in self.ELOCATION_TYPES:
+                bibjson.add_identifier(bibjson.ELOCATION, value)
+            elif typ in bibjson.NAMED_IDENTIFIERS:
+                # never let a publisher_item overwrite the DOI/ISSNs taken from their dedicated elements
+                continue
+            else:
+                # identifier values may be case-sensitive (handles, ARKs, URLs), so store them as given
+                bibjson.add_other_identifier(typ if typ else "other", value)
 
     def extract_fulltext(self, record, journal, bibjson):
         d = record.find("x:doi_data", self.NS)
