@@ -268,6 +268,10 @@ class DraftApplication(Application):
     __SEAMLESS_CHECK_REQUIRED_ON_INIT__ = False
     __SEAMLESS_SILENT_PRUNE__ = True
 
+    def snapshot(self):
+        # drafts are not recorded in the history system
+        pass
+
 
 class AllPublisherApplications(DomainObject):
     __type__ = "draft_application,application"
