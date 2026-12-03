@@ -2,6 +2,12 @@
 
 **Note, issue refs on the doajPM (project management) board aren't public.**
 
+### 8.7.10
+Static pages update
+Timestamps in huey error logs
+Enable upload of references in article metadata
+https://github.com/DOAJ/doajPM/issues/3985
+
 ### 8.7.9
 Static pages update
 Fix for menu hover
