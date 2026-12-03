@@ -54,6 +54,7 @@
             {% endif %}
         {% endfor %}
         {% autoescape off %}
+        {% include "management/admin/_workflow/includes/__triage_banners.html" %}
         <section class="criterion-main col-md-12">
             <div class="row criterion-layout">
                 <div class="col-md-12 criterion-layout__question">

@@ -16,6 +16,7 @@ doaj.triage.Recommendation = class {
         this.recommendation = recommendation;
         if (recommendation && recommendation.code === "reject") {
             doaj.triage.questions.showRejectionRecommendedBanners();
+            doaj.triage.questions.currentQuestion.scrollTo();
         } else {
             this.wasAnnouncedBefore = false;
             doaj.triage.questions.hideRejectionRecommendedBanners();
@@ -365,12 +366,27 @@ doaj.triage.questions.dismissBtns.on("click", function () {
     doaj.triage.questions.hideRejectionRecommendedBanners();
     doaj.triage.questions.rejectionRecommendedSectionsDismissed = true;
     doaj.triage.recommendation.setWasAnnouncedBefore(true);
-    console.log("Can we go further?")
     if (doaj.triage.questions.currentQuestion.answer && doaj.triage.recommendation.wasAnnouncedBefore){
-        console.log("Yes l.369")
         doaj.triage.questions.currentQuestion.activateNext();
     }
 })
+
+doaj.triage.questions.showAllQuestionsDoneBanner = function () {
+    doaj.triage.questions.AllQuestionsDoneSections._show();
+    doaj.triage.questions.goToOverviewSRLinks._show();
+    $("#triage-announcement").text(
+        "You answered all the questions" +
+        "Go to overview page to finish triage. You can find the link after the current question."
+    );
+}
+
+doaj.triage.questions.hideAllQuestionsDoneBanner = function () {
+    doaj.triage.questions.AllQuestionsDoneSections._hide();
+    doaj.triage.questions.goToOverviewSRLinks._hide();
+    $("#triage-announcement").text();
+}
+
+
 
 
 doaj.triage.questions.answerIcons = {
@@ -608,6 +624,7 @@ doaj.triage.questions.Question = class {
 
     changeAnswer() {
         this.$answerInput.prop("checked", false);
+        doaj.triage.questions.hideAllQuestionsDoneBanner();
         this.$answerInput.parent()._show();
         this.$headerBtn.find(".answer-icon").remove();
 
@@ -716,6 +733,10 @@ doaj.triage.questions.Question = class {
 
         if (next) {
             next.activate();
+        }
+        else {
+            doaj.triage.questions.showAllQuestionsDoneBanner();
+            this.scrollTo();
         }
     }
 
