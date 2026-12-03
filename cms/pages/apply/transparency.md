@@ -262,6 +262,10 @@ This work is licensed under a [CC BY 4.0](https://creativecommons.org/licenses/b
 
 ## In other languages
 
+Version 5.0 is available in the following languages:
+
+- [Korean](https://drive.google.com/file/d/1Jh7a8mMcqcSDSnUswe-Oa-etxght1ar_/view?usp=sharing)
+
 Version 4.0 is available in the following languages:
 
 - [Bengali](https://docs.google.com/document/d/1hsCynqvYbnaUwnu7VxlEPNKn076mz1KrRUdQ4vefYX4/edit?usp=sharing) - Google document
