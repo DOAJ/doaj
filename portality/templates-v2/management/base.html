@@ -36,21 +36,21 @@
                 {# ~~->Notifications:Feature~~ #}
                 <li class="dropdown dropdown--notifications flex-center" id="notifications_nav">
                     <a href="/dashboard/notifications" class="dropdown__trigger label" id="dropdown__trigger--notifications" role="button" aria-haspopup="true" aria-expanded="false">
-                        <span><span data-feather="bell" aria-hidden="true"></span> Notifications <span class="js-notifications-count"></span></span>
+                        <span><span data-feather="bell" aria-hidden="true"></span> <span class="primary-nav__label-text">Notifications</span> <span class="js-notifications-count"></span></span>
                     </a>
                     <ul class="dropdown__menu notifications" id="top_notifications"></ul>
                 </li>
                 {% if (current_user.has_role("editor") or current_user.has_role("associate_editor")) and not current_user.has_role("admin") %}
                     <li class="flex-center">
                         <a href="{{ url_for('editor.index') }}" class="label">
-                            <span><span data-feather="list" aria-hidden="true"></span> Editor dashboard</span>
+                            <span><span data-feather="list" aria-hidden="true"></span> <span class="primary-nav__label-text">Editor dashboard</span></span>
                         </a>
                     </li>
                 {% endif %}
                 {% if current_user.has_role("admin") %}
                     <li class="dropdown dropdown--notifications flex-center" id="system_nav">
                         <a href="#" class="dropdown__trigger label" id="dropdown__trigger--system" role="button" aria-haspopup="true" aria-expanded="false">
-                            <span><span data-feather="aperture" aria-hidden="true"></span> System Data</span>
+                            <span><span data-feather="aperture" aria-hidden="true"></span> <span class="primary-nav__label-text">System Data</span></span>
                         </a>
                         <ul class="dropdown__menu notifications" id="system_views">
                             <li><a href="{{ url_for("admin.autoassign_search") }}" class="dropdown__link">Autoassign</a></li>
@@ -59,15 +59,32 @@
                             <li><a href="{{ url_for("admin.journal_csv_search") }}" class="dropdown__link">Journal CSVs</a></li>
                         </ul>
                     </li>
+                    <li class="dropdown dropdown--notifications flex-center" id="system_objects_nav">
+                        <a href="#" class="dropdown__trigger label" id="dropdown__trigger--system-objects" role="button" aria-haspopup="true" aria-expanded="false">
+                            <span><span data-feather="database" aria-hidden="true"></span> <span class="primary-nav__label-text">System Objects</span></span>
+                        </a>
+                        <ul class="dropdown__menu notifications" id="system_objects_views">
+                            <li><a href="{{ url_for("admin.system_object_provenance") }}" class="dropdown__link">Provenance</a></li>
+                            <li><a href="{{ url_for("admin.system_object_file_uploads") }}" class="dropdown__link">File Uploads</a></li>
+                            <li><a href="{{ url_for("admin.system_object_bulk_uploads") }}" class="dropdown__link">Bulk Uploads</a></li>
+                            <li><a href="{{ url_for("admin.system_object_cache") }}" class="dropdown__link">Cache</a></li>
+                            <li><a href="{{ url_for("admin.system_object_locks") }}" class="dropdown__link">Locks</a></li>
+                            <li><a href="{{ url_for("admin.system_object_preservation") }}" class="dropdown__link">Preservation</a></li>
+                            <li><a href="{{ url_for("admin.system_object_article_tombstones") }}" class="dropdown__link">Article Tombstones</a></li>
+                            <li><a href="{{ url_for("admin.system_object_draft_applications") }}" class="dropdown__link">Draft Applications</a></li>
+                            <li><a href="{{ url_for("admin.system_object_harvester_state") }}" class="dropdown__link">Harvester State</a></li>
+                            <li><a href="{{ url_for("admin.system_object_autochecks") }}" class="dropdown__link">Autochecks</a></li>
+                        </ul>
+                    </li>
                     <li class="flex-center" id="admin_dashboard_nav">
                         <a href="{{ url_for('dashboard.top_todo') }}" class="label">
-                            <span><span data-feather="list" aria-hidden="true"></span> Admin dashboard</span>
+                            <span><span data-feather="list" aria-hidden="true"></span> <span class="primary-nav__label-text">Admin dashboard</span></span>
                         </a>
                     </li>
                 {% endif %}
                 <li class="flex-center" id="doaj_home">
                     <a href="/" class="label">
-                        <span><span data-feather="home" aria-hidden="true"></span> DOAJ home</span>
+                        <span><span data-feather="home" aria-hidden="true"></span> <span class="primary-nav__label-text">DOAJ home</span></span>
                     </a>
                 </li>
             </ul>
@@ -169,8 +186,21 @@
                         {% endif %}
                     </dl>
                 </nav>
+{#                <div>#}
+{#                    {% for attribute in current_user.get_attributes(constants.USER_ATTR__LANGUAGE) %}#}
+{#                        <span class="label tag">Language:{{ datasets.name_for_lang(attribute) }}</span>#}
+{#                    {% endfor %}#}
+{#                    {% for attribute in current_user.get_attributes(constants.USER_ATTR__COUNTRY) %}#}
+{#                        <span class="label tag">Country:{{ datasets.get_country_name(attribute) }}</span>#}
+{#                    {% endfor %}#}
+{#                    {% for attribute in current_user.get_attributes(constants.USER_ATTR__TAG) %}#}
+{#                        <span class="label tag">Tag:{{ attribute }}</span>#}
+{#                    {% endfor %}#}
+{#                </div>#}
             </div>
+
         </header>
+        {% block permanent_warnings %}{% endblock %}
         {% include "includes/_flash_notification.html" %}
         {% block management_content %}{% endblock %}
 
@@ -202,22 +232,12 @@
 
 {% block base_js %}
     <script type="text/javascript" src="/static/js/notifications.js?v={{config.get('DOAJ_VERSION')}}"></script>
-    <script type="text/javascript">
-        $.extend(true, doaj, {
-            session : {
-                currentUserId: "{{ current_user.id }}"
-            }
-        });
-    </script>
+
     {% include "_tourist/includes/_tourist.html" %}
 
     <script>
         var historical_count = {{ historical_count | default(0) }};
         var motivational_banners = {{ data.motivational_banners | tojson }};
-        var current_user = {
-            "id": "{{ current_user['id'] }}",
-            "role": {{ current_user['role'] | tojson }}
-        };
     </script>
 
 
