@@ -6,7 +6,7 @@
 			"init_with_model": true,
 			"keepalive": "20m",
 			"functions" : [
-				"portality.migrate.4218_lcc_to_crdc.functions.lcc_to_crdc"
+				"portality.migrate.4218_crdc.functions.lcc_to_crdc"
 			]
 		},
 		{
@@ -14,7 +14,7 @@
 			"init_with_model": true,
 			"keepalive": "20m",
 			"functions" : [
-				"portality.migrate.4218_lcc_to_crdc.functions.lcc_to_crdc"
+				"portality.migrate.4218_crdc.functions.lcc_to_crdc"
 			]
 		}
 	]

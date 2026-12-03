@@ -14,7 +14,7 @@ MAPPING = {}
 with open(MAPPING_FILE, "r") as f:
     reader = csv.reader(f)
     for row in reader:
-        if len(row) != 2:
+        if len(row) < 2:
             continue
         lcc_code = row[0].strip()
         crdc_code = row[1].strip()
