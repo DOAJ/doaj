@@ -1,1 +1,2 @@
-python portality/scripts/crdc_to_hierarchy.py cms/classification/base/CRDC-CCRD-2020-FOR-DDR-StructureV2-eng.csv cms/classification/base/LCC_Legacy_Codes.csv -o cms/classification/compiled/crdc.json
+python portality/scripts/crdc_to_hierarchy.py cms/classification/base/CRDC-CCRD-2020-FOR-DDR-StructureV2-eng.csv cms/classification/base/DOAJ_CRDC_Extension.csv cms/classification/base/LCC_Legacy_Codes.csv -o cms/classification/compiled/crdc.json
+python portality/scripts/crdc_indexing.py cms/classification/compiled/crdc.json -o cms/classification/compiled/ --python-module portality/models/classification_data.py

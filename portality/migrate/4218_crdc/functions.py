@@ -4,12 +4,6 @@ import os, csv
 
 MAPPING_FILE = paths.rel2abs(__file__, "lcc2crdc.csv")
 
-CRDC = paths.rel2abs(__file__, "..", "..", "..", "cms", "classification", "base")
-CRDC_SOURCE = [
-    os.path.join(CRDC, "CRDC-CCRD-2020-FOR-DDR-StructureV2-eng.csv"),
-    os.path.join(CRDC, "LCC_Legacy_Codes.csv")
-]
-
 MAPPING = {}
 with open(MAPPING_FILE, "r") as f:
     reader = csv.reader(f)
@@ -20,16 +14,7 @@ with open(MAPPING_FILE, "r") as f:
         crdc_code = row[1].strip()
         MAPPING[lcc_code] = crdc_code
 
-CRDC_LOOKUP = {}
-for source in CRDC_SOURCE:
-    with open(source, "r", encoding="utf-8-sig") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            code = row.get("Code")
-            term = row.get("Class title")
-            if code is not None and term is not None:
-                CRDC_LOOKUP[code.strip()] = term.strip()
-
+CRDC_LOOKUP = models.classification.INDEX_BY_CODE
 
 def lcc_to_crdc(journal:models.JournalLikeObject):
     bj = journal.bibjson()
@@ -38,9 +23,14 @@ def lcc_to_crdc(journal:models.JournalLikeObject):
     for sub in subjects:
         code = sub.get("code")
         if code is None:
+            new_subjects.append(sub)
+            continue
+        if sub.get("scheme") != "LCC":
+            new_subjects.append(sub)
             continue
         if code not in MAPPING:
             print(f"Journal {journal.id} has LCC code '{code}' with no CRDC mapping")
+            new_subjects.append(sub)
             continue
 
         # If the mapping is blank, use the legacy LCC code as the CRDC lookup code.

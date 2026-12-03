@@ -42,7 +42,6 @@ def read_rows_from_csv(path):
 
 def build_nodes(rows):
     nodes = {}             # code -> node dict (includes metadata)
-    by_level = defaultdict(list)
     for r in rows:
         # some CSVs may name the title column as "Class title"
         title = r.get("Class title") or r.get("Hierarchical structure") or r.get("Class title ")
@@ -64,7 +63,12 @@ def build_nodes(rows):
             "_parent_field": (r.get("Parent") or "").strip() if "Parent" in r else "",
         }
         nodes[code] = node
-        by_level[level].append(node)
+
+    # Build level index from deduplicated nodes only, so the latest row for a code
+    # is the only one considered when attaching children.
+    by_level = defaultdict(list)
+    for node in nodes.values():
+        by_level[node["_level"]].append(node)
     return nodes, by_level
 
 def find_node_by_code(nodes, code):

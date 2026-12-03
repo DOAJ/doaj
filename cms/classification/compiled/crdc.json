@@ -472,6 +472,10 @@
       ]
     },
     {
+      "name": "Multidisciplinary",
+      "code": "RDF00"
+    },
+    {
       "name": "Natural sciences",
       "code": "RDF10",
       "children": [
@@ -4152,6 +4156,10 @@
                 {
                   "name": "Environmental engineering, n.e.c.",
                   "code": "RDF2080199"
+                },
+                {
+                  "name": "Energy efficiency",
+                  "code": "RDF2080137"
                 }
               ]
             },
@@ -4386,6 +4394,10 @@
                   "code": "RDF2120199"
                 }
               ]
+            },
+            {
+              "name": "Military science and technology",
+              "code": "RDF21231"
             }
           ]
         }
@@ -5486,6 +5498,14 @@
                 {
                   "name": "Other medical sciences",
                   "code": "RDF3059999"
+                },
+                {
+                  "name": "Arctic medicine",
+                  "code": "RDF3059930"
+                },
+                {
+                  "name": "Tropical medicine",
+                  "code": "RDF3059931"
                 }
               ]
             }
@@ -6428,6 +6448,16 @@
                   "code": "RDF5020599"
                 }
               ]
+            },
+            {
+              "name": "Other economics and business administration",
+              "code": "RDF50299",
+              "children": [
+                {
+                  "name": "Hospitality and food services",
+                  "code": "RDF5029930"
+                }
+              ]
             }
           ]
         },
@@ -6738,6 +6768,10 @@
                 {
                   "name": "Other studies in human society, n.e.c.",
                   "code": "RDF5049999"
+                },
+                {
+                  "name": "Sports and recreation",
+                  "code": "RDF5049937"
                 }
               ]
             }
@@ -6854,6 +6888,10 @@
                 {
                   "name": "Law (except legal practice and international law), n.e.c.",
                   "code": "RDF5050199"
+                },
+                {
+                  "name": "Islamic law",
+                  "code": "RDF5050155"
                 }
               ]
             },
@@ -7228,6 +7266,10 @@
                 {
                   "name": "Communication and media studies, n.e.c.",
                   "code": "RDF5080199"
+                },
+                {
+                  "name": "Translating and interpreting",
+                  "code": "RDF5080138"
                 }
               ]
             },
@@ -7490,7 +7532,7 @@
                   "code": "RDF6010104"
                 },
                 {
-                  "name": "European history (except British, classical Greek and Roman)",
+                  "name": "European history",
                   "code": "RDF6010105"
                 },
                 {
@@ -7536,6 +7578,26 @@
                 {
                   "name": "Historical studies, n.e.c.",
                   "code": "RDF6010199"
+                },
+                {
+                  "name": "History of Central Europe",
+                  "code": "RDF6010144"
+                },
+                {
+                  "name": "History of Eastern Europe",
+                  "code": "RDF6010145"
+                },
+                {
+                  "name": "History of Northern Europe",
+                  "code": "RDF6010146"
+                },
+                {
+                  "name": "History of Southern Europe",
+                  "code": "RDF6010147"
+                },
+                {
+                  "name": "History of Western Europe",
+                  "code": "RDF6010148"
                 }
               ]
             },
@@ -7710,6 +7772,10 @@
                 {
                   "name": "Languages, n.e.c.",
                   "code": "RDF6020199"
+                },
+                {
+                  "name": "Slavic languages",
+                  "code": "RDF6020143"
                 }
               ]
             },
@@ -7894,6 +7960,22 @@
                 {
                   "name": "Literature and literary studies, n.e.c.",
                   "code": "RDF6020399"
+                },
+                {
+                  "name": "German literatures",
+                  "code": "RDF6020360"
+                },
+                {
+                  "name": "Italian literatures",
+                  "code": "RDF6020361"
+                },
+                {
+                  "name": "Portuguese literatures",
+                  "code": "RDF6020362"
+                },
+                {
+                  "name": "Spanish literatures",
+                  "code": "RDF6020363"
                 }
               ]
             },
@@ -8304,7 +8386,7 @@
                   "code": "RDF6040605"
                 },
                 {
-                  "name": "Theater Interpretation",
+                  "name": "Theater",
                   "code": "RDF6040606"
                 },
                 {
@@ -8348,6 +8430,10 @@
                 {
                   "name": "Visual arts and media arts, n.e.c.",
                   "code": "RDF6040799"
+                },
+                {
+                  "name": "Drawing and illustration",
+                  "code": "RDF6040736"
                 }
               ]
             },
