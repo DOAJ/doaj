@@ -1,10 +1,14 @@
-from portality.dao import DomainObject
+from portality.models.classification_data import TREE, JS_TREE, INDEX_BY_CODE
 
 
-class LCC(DomainObject):
-    __type__ = "lcc"
+class Classification(object):
 
-    def term_path(self, term):
+    @classmethod
+    def lookup_code(cls, code):
+        return INDEX_BY_CODE.get(code)
+
+    @classmethod
+    def term_path(cls, term):
         def dive(node, path):
             if node.get("name") == term:
                 path.append(term)
@@ -23,7 +27,7 @@ class LCC(DomainObject):
             path.pop()
             return False
 
-        roots = self.data.get("children", [])
+        roots = TREE.get("children", [])
         for r in roots:
             path = []
             found = dive(r, path)
@@ -32,19 +36,21 @@ class LCC(DomainObject):
 
         return None
 
-    def pathify(self, term, path_separator=": "):
+    @classmethod
+    def pathify(cls, term, path_separator=": "):
         """
         Convert the given term into a string containing the path from the root via the parents to the term
         :param term:
         :param path_separator:
         :return:
         """
-        path = self.term_path(term)
+        path = cls.term_path(term)
         if path is not None:
             return path_separator.join(path)
         return None
 
-    def expand_codes(self, code):
+    @classmethod
+    def expand_codes(cls, code):
         def dive(node, path):
             if node.get("code") == code:
                 path.append(code)
@@ -63,7 +69,7 @@ class LCC(DomainObject):
             path.pop()
             return False
 
-        roots = self.data.get("children", [])
+        roots = TREE.get("children", [])
         for r in roots:
             path = []
             found = dive(r, path)
@@ -72,7 +78,8 @@ class LCC(DomainObject):
 
         return []
 
-    def longest(self, paths):
+    @classmethod
+    def longest(cls, paths):
         """
         Returns only the longest paths from the provided classification paths (created with pathify)
         :param paths:
@@ -92,7 +99,3 @@ class LCC(DomainObject):
                     keep.append(candidate)
 
         return keep
-
-    def save(self, **kwargs):
-        self.set_id("lcc")
-        return super(LCC, self).save(**kwargs)
