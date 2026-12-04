@@ -77,7 +77,7 @@ class WorkflowService:
 
         return None
 
-    def state_for_application(self, application:Union[str, Application]) -> Union[State, None]:
+    def state_for_application(self, application:Union[str, Application], force_pull=False) -> Union[State, None]:
         if isinstance(application, str):
             application = Application.pull(application)
         if application is None:
@@ -86,6 +86,11 @@ class WorkflowService:
         wfc = WorkflowControl.find_by_application(application.id)
         if wfc is None:
             return None
+
+        if force_pull:
+            wfc = WorkflowControl.pull(wfc.id)
+            if wfc is None:
+                return None
 
         return self.state_for_workflow_control(wfc, application)
 

@@ -176,6 +176,12 @@ class State:
             self._application = Application.pull(app_id)
         return self._application
 
+    @application.setter
+    def application(self, application:Application):
+        if application.id != self.workflow_control.application_id:
+            raise ValueError(f"Cannot set application with id '{application.id}' on state for workflow control with application id '{self.workflow_control.application_id}'")
+        self._application = application
+
     ########################################
     ## methods applied at state entry by enter()
 
