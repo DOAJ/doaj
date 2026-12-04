@@ -460,7 +460,6 @@ def application(application_id, **kwargs):
         return render_template(templates.APPLICATION_LOCKED, application=ap, lock=l.lock)
 
     new_wf_state = wf_svc.state_for_application(application_id, force_pull=True)
-    # FIXME: possible race condition here, may want to `pull` the wfstate to get the latest
 
     fc = ApplicationFormFactory.context("admin", extra_param=exparam_editing_user())
     form_diff, current_journal = ApplicationFormXWalk.update_request_diff(ap)
@@ -490,8 +489,6 @@ def application(application_id, **kwargs):
                 processor.finalise(current_user._get_current_object())
                 # Refresh the state's record of an application to pick up any changes
                 new_wf_state.application = processor.target
-                # FIXME: the application the state has in memory is the one that hasn't been updated with the new data
-                # so we need to bind it from the processor
 
                 if new_wf_state is not None:
                     cancel_state = wf_svc.event(new_wf_state, Cancel(current_user._get_current_object()))
