@@ -1812,7 +1812,7 @@ class WebsiteLicensePolicy(ComplianceCheckField):
             {
                 "type": "url",
                 "label": S.application_info.oa_license_www,
-                "lookup": lambda application, wfc: application.bibjson().article_license_display_example_url,
+                "lookup": lambda application, wfc: application.bibjson().license_terms_url,
                 "data-value": "license_url"
             }
         ]
