@@ -2555,12 +2555,6 @@ class SpecialExceptions(Field):
                 "control_render_class": GenericRORadioRenderer
             }
         }
-        alt_render = {
-            "ro": {
-                "render_class": GenericROFieldRenderer,
-                "control_render_class": GenericRORadioRenderer
-            }
-        }
 
     name = "special_exceptions"
     coerce = [Unicode()]
