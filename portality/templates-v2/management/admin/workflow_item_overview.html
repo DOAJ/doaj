@@ -29,7 +29,7 @@
     {% if not locked_by_another_user %}
     <div class="row">
         <div class="col-md-12 top-controls">
-            {% if wfc.reviewer_id == current_user.id %}
+            {% if wfc.reviewer_id == current_user.id and (not event_triaged or not event_triaged.is_available(current_user)) %}
                 <a href="{{ url_for("workflow.triage_form", application_id=application.id) }}" class="button button--cta">Continue Working on this Item</a>
             {% endif %}
 
@@ -58,6 +58,7 @@
             {% endif %}
         </div>
         <div class="col-md-12 top-controls">
+            <p style="color: red">Here we are</p>
             {% if event_reject and event_reject.is_available(current_user) %}
                 {% with event = event_reject %}
                     {% include event_reject.template %}
@@ -76,11 +77,9 @@
     {% endif %}
 
     {% if event_triaged and event_triaged.is_available(current_user) %}
-
-                    {% with event = event_triaged %}
-                        {% include event_triaged.template with context %}
-                    {% endwith %}
-
+        {% with event = event_triaged %}
+            {% include event_triaged.template with context %}
+        {% endwith %}
     {% endif %}
     <div class="row">
         <div class="col-md-8 history-section" role="tablist" aria-label="Application history">

@@ -5,8 +5,8 @@
             constants.EWF__LABEL__NORMAL: "Editorial Review (SV < 3)",
             constants.EWF__LABEL__MANED: "Managing Editor Review (3 <= SV < 10)",
             constants.EWF__LABEL__INTEGRITY_ETHICS: "Integrity and Ethics Review (SV >= 10)",
-            constants.EWF__LABEL__REJECTED: "Rejected"
             } %}
+
             <p>
                 You have answered all the questions. Please review them below.
                 Based on your answers, the recommended next stage is:
@@ -18,12 +18,8 @@
                 <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
                 <input type="hidden" name="application" value="{{ application.id }}">
                 <input type="hidden" name="async" value="n">
-                <input type="hidden" name="label" value="{{ stages[recommendation.code] }}">
 
                 <button type="submit" class="assign recommended-action button button--cta">
-                    {% if recommendation.code == constants.EWF__LABEL__REJECTED %}
-                    <strong>Reject</strong> and finish triage (Recommended)
-                    {% else %}
                     Move to <strong>{{ stages[recommendation.code] }}</strong> and finish triage (Recommended)
                     {% endif %}
                 </button>
@@ -39,9 +35,9 @@
             </p>
 
             <form action="{{ event.get_route() }}" method="post" style="margin-bottom: 0">
-                <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
-                <input type="hidden" name="application" value="{{ application.id }}">
-                <input type="hidden" name="async" value="n">
+                   <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
+                    <input type="hidden" name="application" value="{{ application.id }}">
+                    <input type="hidden" name="async" value="n">
 
                 <label for="label">Change status to</label>
 
@@ -49,7 +45,7 @@
                     <option value="">Select next step...</option>
 
                     {% for value, text in stages.items() %}
-                    {% if value != stages[recommendation.code] %}
+                    {% if value != recommendation.code %}
                     <option value="{{ value }}">{{ text }}</option>
                     {% endif %}
                     {% endfor %}
