@@ -83,12 +83,14 @@
     </div>
     {% endif %}
 
+    {% if event_reject and event_reject.is_available(current_user) and recommendation.code != constants.EWF__LABEL__REJECTED %}
     <div id="rejection_section" hidden>
         {% with event = event_reject %}
         {% set reject_not_recommended = True %}
         {% include event_reject.template with context %}
         {% endwith %}
     </div>
+    {% endif %}
     {% if recommendation and recommendation.code == constants.EWF__LABEL__REJECTED and  event_reject and event_reject.is_available(current_user) %}
     {% set reject_not_recommended = False %}
     {% with event = event_reject %}
