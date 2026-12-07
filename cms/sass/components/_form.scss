@@ -171,3 +171,42 @@
     }
   }
 }
+
+/* Identifier rows on the article metadata form: type, free-text type (for "other"), value and the remove button
+   on one line, wrapping on narrow screens; the same in the public (publisher) and dashboard (admin) themes */
+#identifier-list {
+  padding-top: $spacing-03;
+}
+
+.identifier-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-02;
+  margin-bottom: $spacing-03;
+
+  select, input {
+    margin: 0;
+  }
+
+  select {
+    flex: 0 1 8rem;
+    min-width: 6rem;
+  }
+
+  // the text inputs share the remaining space, so the remove button stays on the row in narrow columns
+  input {
+    flex: 1 1 0;
+    min-width: 4rem;
+  }
+
+  .remove_field__button {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .alert {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+}

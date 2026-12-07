@@ -55,7 +55,8 @@ $(document).ready(function() {
             if ($('[id^=' + prefix + '-][id$="container"]').length === 1) {
                 $('#remove_' + prefix + '-0').css('display', 'none');
             } else {
-                $('#remove_' + prefix + '-0').css('display', 'inherit');
+                // clear the inline style so the stylesheet decides the layout, as for the other rows
+                $('#remove_' + prefix + '-0').css('display', '');
             }
         }
 
@@ -110,7 +111,8 @@ $(document).ready(function() {
             rem_b.unbind("click");
             rem_b.click(removeItem);
             if (all_e.length === 1) {
-                $('#remove_' + prefix + '-1').css('display', 'inherit');
+                // the new row is a clone of the first, which had its remove button hidden
+                $('#remove_' + prefix + '-1').css('display', '');
             }
 
             showHideFirstRemoveButton();
