@@ -2528,7 +2528,7 @@ class AdminSpecialException(ComplianceCheckField):
 
 
 class AdminSpecialExceptionNote(NoteField):
-    class C(GeneralNoteCapability):
+    class C(NoteCapability):
         error_messages = {
             IsConditionallyRequired: T.admin_special_exception.validation.note.is_conditionally_required
         }

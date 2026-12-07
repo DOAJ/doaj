@@ -307,7 +307,7 @@ doaj.triage.Errors = class {
 
         $('[aria-invalid="true"]').each(function () {
             const $field = $(this);
-            const $errorContainer = $(`#${this.id}---error-container`);
+            const $errorContainer = $(`#${this.name}-error-container`);
 
             if ($errorContainer) {
                 $errorContainer
