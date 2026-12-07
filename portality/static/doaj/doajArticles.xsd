@@ -191,6 +191,15 @@
     </xs:complexType>
    </xs:element>
 
+   <xs:element name="references" minOccurs="0" maxOccurs="1">
+    <xs:complexType>
+     <xs:sequence>
+      <xs:element name="reference" type="xs:string"
+                  minOccurs="0" maxOccurs="unbounded"/>
+     </xs:sequence>
+    </xs:complexType>
+   </xs:element>
+
   </xs:sequence>
  </xs:complexType>
  <xs:simpleType name="fullUrl">
