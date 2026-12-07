@@ -459,7 +459,7 @@ def application(application_id, **kwargs):
     except lock.Locked as l:
         return render_template(templates.APPLICATION_LOCKED, application=ap, lock=l.lock)
 
-    new_wf_state = wf_svc.state_for_application(application_id)
+    new_wf_state = wf_svc.state_for_application(application_id, force_pull=True)
 
     fc = ApplicationFormFactory.context("admin", extra_param=exparam_editing_user())
     form_diff, current_journal = ApplicationFormXWalk.update_request_diff(ap)
@@ -489,9 +489,15 @@ def application(application_id, **kwargs):
                 processor.finalise(current_user._get_current_object())
 
                 if new_wf_state is not None:
-                    cancel_state = wf_svc.event(new_wf_state, Cancel(current_user._get_current_object()))
-                    cancel_state.saveall()
-                    flash(Messages.WORKFLOW_CANCELLED)
+                    # if the wfstate is in triage, we want to cancel it, as the admin has now made a decision on it
+                    if new_wf_state.module == triage.MODULE_TRIAGE:
+                        # Refresh the state's record of an application to pick up any changes
+                        new_wf_state.application = processor.target
+
+                        # cancel the workflow
+                        cancel_state = wf_svc.event(new_wf_state, Cancel(current_user._get_current_object()))
+                        cancel_state.saveall()
+                        flash(Messages.WORKFLOW_CANCELLED)
 
                 flash('Application updated.', 'success')
                 for a in processor.alert:
@@ -524,6 +530,7 @@ def application_quick_reject(application_id):
     note = Messages.REJECT_NOTE_WRAPPER.format(editor=current_user.id, note=reason)
 
     applicationService = DOAJ.applicationService()
+    wf_svc = DOAJ.workflowService()
 
     # retrieve the application and an edit lock on that application
     application = None
@@ -546,6 +553,20 @@ def application_quick_reject(application_id):
     # reject the application
     old_status = application.application_status
     applicationService.reject_application(application, current_user._get_current_object(), note=note)
+
+    # get the new workflow state, ensuring that it's fresh for the application
+    new_wf_state = wf_svc.state_for_application(application_id, force_pull=True)
+
+    if new_wf_state is not None:
+        # if the wfstate is in triage, we want to cancel it, as the admin has now made a decision on it
+        if new_wf_state.module == triage.MODULE_TRIAGE:
+            # Refresh the state's record of an application to pick up any changes
+            # new_wf_state.application = processor.target
+
+            # cancel the workflow
+            cancel_state = wf_svc.event(new_wf_state, Cancel(current_user._get_current_object()))
+            cancel_state.saveall()
+            flash(Messages.WORKFLOW_CANCELLED)
 
     # send the notification email to the user
     if old_status != constants.APPLICATION_STATUS_REJECTED:

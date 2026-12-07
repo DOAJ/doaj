@@ -15,7 +15,7 @@ $.extend(true, doaj, {
         },
 
         openWorkflowForm : function(val, resultobj, renderer) {
-            if (doaj.session.currentUserId === resultobj.state.reviewer) {
+            if (doaj.session.currentUserId === resultobj.state.reviewer && resultobj.state.module === "triage") {
                 var current_domain = document.location.host;
                 var current_scheme = window.location.protocol;
                 let overviewUrl = current_scheme + "//" + current_domain + doaj.adminWorkflowSearchConfig.triageForm + resultobj.application.id;

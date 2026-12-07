@@ -1812,7 +1812,7 @@ class WebsiteLicensePolicy(ComplianceCheckField):
             {
                 "type": "url",
                 "label": S.application_info.oa_license_www,
-                "lookup": lambda application, wfc: application.bibjson().article_license_display_example_url,
+                "lookup": lambda application, wfc: application.bibjson().license_terms_url,
                 "data-value": "license_url"
             }
         ]
@@ -1935,7 +1935,7 @@ class WebsiteLicensePolicyActionGroup(Structure):
     name_ = "website_license_policy_action_group"
     capabilities_ = (C(),)
 
-    license = License(OPTIONAL, REPEATABLE)
+    license = License(REQUIRED, REPEATABLE)
     license_attribute = LicenseAttribute(OPTIONAL, REPEATABLE)
     license_url = LicenseURL(OPTIONAL, SINGLE)
 
@@ -1972,7 +1972,7 @@ class WebsiteLicensePolicyGroup(Structure):
     capabilities_ = (C(),)
 
     answer = WebsiteLicensePolicy(OPTIONAL, SINGLE)
-    action_group = WebsiteLicensePolicyActionGroup(OPTIONAL, SINGLE)
+    action_group = WebsiteLicensePolicyActionGroup(REQUIRED, SINGLE)
     note = WebsiteLicensePolicyNote(OPTIONAL, SINGLE)
 
 
