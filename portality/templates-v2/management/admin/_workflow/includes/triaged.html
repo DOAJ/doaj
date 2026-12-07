@@ -10,7 +10,7 @@
             <p>
                 You have answered all the questions. Please review them below.
                 Based on your answers, the recommended next stage is:
-                <span class="tag tag--workflow tag--workflow--{{ recommendation.code }}">{{ stages[recommendation.code] }}</span>
+                <strong>{{ stages[recommendation.code] }}</strong>
             </p>
 
             {# Recommended action #}
@@ -54,7 +54,7 @@
                     Move to selected stage and finish triage
                 </button>
             </form>
-            <p>You can also reject this application by clicking the button at the top of this page.</p>
+            <p style="margin-top: 2rem;">You can also, as always, reject this application by clicking the button at the top of this page.</p>
         </div>
     </div>
 </div>

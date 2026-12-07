@@ -22,7 +22,7 @@
                 <p>
                     You have answered all required questions. Please review them below.
                     Based on your answers, the recommended next stage is:
-                    <span class="tag tag--workflow tag--workflow--reject">{{ stages[recommendation.code] }}</span>
+                    <strong>{{ stages[recommendation.code] }}</strong>
                 </p>
 
                 {% if recommendation.reasons | length > 0 %}

@@ -90,9 +90,9 @@ input[disabled] + label {
   &:hover,
   &:active,
   &:focus {
-    background-color: $grapefruit;
-    border-color: $grapefruit;
-    color: $warm-black;
+    background-color: $warm-black;
+    border-color: $warm-black;
+    color: $white;
   }
 }
 
