@@ -33,23 +33,18 @@
             <a href="{{ url_for("workflow.triage_form", application_id=application.id) }}" class="button button--cta">Continue Working on this Item</a>
             {% endif %}
             {% if event_reject and event_reject.is_available(current_user) and recommendation.code != constants.EWF__LABEL__REJECTED %}
-            {% set reject_not_recommended = True %}
             <button type="button"
+                    class="button button--warning"
                     aria-expanded="false"
                     aria-controls="rejection_section"
                     onclick="
         const section = document.getElementById('rejection_section');
         section.hidden = !section.hidden;
         this.setAttribute('aria-expanded', String(!section.hidden));
+        this.textContent = section.hidden ? 'Reject this application (not recommended)' : 'Cancel';
     ">
                 Reject this application (not recommended)
             </button>
-            <div id="rejection_section" hidden>
-            {% with event = event_reject %}
-            {% include event_reject.template with context %}
-            {% endwith %}
-
-            </div>
             {% endif %}
             {% if event_claim and event_claim.is_available(current_user) %}
             <div class="claim">
@@ -88,6 +83,12 @@
     </div>
     {% endif %}
 
+    <div id="rejection_section" hidden>
+        {% with event = event_reject %}
+        {% set reject_not_recommended = True %}
+        {% include event_reject.template with context %}
+        {% endwith %}
+    </div>
     {% if recommendation and recommendation.code == constants.EWF__LABEL__REJECTED and  event_reject and event_reject.is_available(current_user) %}
     {% set reject_not_recommended = False %}
     {% with event = event_reject %}

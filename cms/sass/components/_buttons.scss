@@ -136,6 +136,18 @@ button[type="submit"].button--secondary {
   }
 }
 
+.button--warning {
+  background-color: $white;
+  border-color: $sanguine;
+  color: $sanguine;
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: $sanguine;
+    color: $white;
+  }
+}
+
 button.aria-button {
     all: inherit;
     -webkit-appearance: none;
