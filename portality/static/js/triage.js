@@ -821,7 +821,6 @@ doaj.triage.questions.ActionQuestion = class extends doaj.triage.questions.Quest
 
                 this._setupAnswered(this.answer);
                 if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore) {
-                    console.log("793")
                     this.activateNext();
                 }
                 doaj.triage.recommendation.setWasAnnouncedBefore(true);
@@ -967,8 +966,9 @@ doaj.triage.questions.Review = class extends doaj.triage.questions.Question {
         this.$confirmCheckboxes = this.$wrapper.find(".confirmation-checkbox");
 
         this.$changeAnswerBtn.remove();
-        this.$answerInput.prop("disabled", this.$confirmCheckboxes.filter(":not(:checked)").length !== 0);
-
+        // this.$answerInput.prop("disabled", this.$confirmCheckboxes.filter(":not(:checked)").length !== 0);
+        this.$answerInput.prop("checked", false);
+        this.$answerInput.prop("disabled", false);
     }
 
     _setupEvents() {
@@ -983,11 +983,11 @@ doaj.triage.questions.Review = class extends doaj.triage.questions.Question {
             }
         });
 
-        this.$confirmCheckboxes.on("click", () => {
-            this.answer = null;
-            this.$answerInput.prop("checked", false);
-            this.$answerInput.prop("disabled", this.$confirmCheckboxes.filter(":not(:checked)").length !== 0);
-        });
+        // this.$confirmCheckboxes.on("click", () => {
+        //     this.answer = null;
+        //     this.$answerInput.prop("checked", false);
+        //     this.$answerInput.prop("disabled", this.$confirmCheckboxes.filter(":not(:checked)").length !== 0);
+        // });
     }
 };
 

@@ -64,13 +64,6 @@
                 {% endwith %}
             {% endif %}
         </div>
-        <div class="col-md-12 top-controls">
-            {% if event_triaged and event_triaged.is_available(current_user) %}
-                {% with event = event_triaged %}
-                    {% include event_triaged.template %}
-                {% endwith %}
-            {% endif %}
-        </div>
     </div>
     {% else %}
     <div class="row">
@@ -82,22 +75,12 @@
     </div>
     {% endif %}
 
-    {% if recommendation and recommendation.code != "normal" %}
-    <div class="row">
-        <div class="col-md-12 recommendation">
-            <div id="rejection_section" style="background-color: #F6F4F4; min-height: 200px;">
-                <p><strong>RECOMMENDATION: </strong>{{ recommendation.code }}</p>
-                <p><strong>REASONS: </strong></p>
-                {% for reason in recommendation.reasons %}
-                <p>{{ reason.question.text }}</p>
-                {% endfor %}
+    {% if event_triaged and event_triaged.is_available(current_user) %}
 
-                {% if not locked_by_another_user %}
-                    <a href="{{ url_for('workflow.triage_form', application_id=application.id, override_recommendation=true) }}" class="btn button" style="background-color: white;">continue triage</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+                    {% with event = event_triaged %}
+                        {% include event_triaged.template with context %}
+                    {% endwith %}
+
     {% endif %}
     <div class="row">
         <div class="col-md-8 history-section" role="tablist" aria-label="Application history">

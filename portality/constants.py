@@ -142,6 +142,7 @@ EWF__USER_ATTR__ALL = [
 EWF__LABEL__NORMAL = "normal"
 EWF__LABEL__MANED = "maned"
 EWF__LABEL__INTEGRITY_ETHICS = "integrity_ethics"
+EWF__LABEL__REJECTED = "reject"
 
 CRON_NEVER = {"month": "2", "day": "31", "day_of_week": "*", "hour": "*", "minute": "*"}
 

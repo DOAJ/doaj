@@ -1,13 +1,64 @@
-<form action="{{ event.get_route() }}" method="post" style="margin-bottom: 0">
-    <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
-    <input type="hidden" name="application" value="{{ application.id }}">
-    <input type="hidden" name="async" value="n">
-    <label for="label">Send to:</label>
-    <select name="label" id="label">
-        <option value="">Select next step...</option>
-        <option value="{{ constants.EWF__LABEL__NORMAL }}">Normal Editorial Review (SV < 3)</option>
-        <option value="{{ constants.EWF__LABEL__MANED }}">Managing Editor Review (3 >= SV < 10)</option>
-        <option value="{{ constants.EWF__LABEL__INTEGRITY_ETHICS }}">Integrity and Ethics Review (SV >= 10)</option>
-    </select>
-    <button class="assign" style="margin: 0 0 0 0">Complete Triage</button>
-</form>
+<div class="row">
+    <div class="col-md-12 recommendation">
+        <div id="rejection_section" style="background-color: #F6F4F4; min-height: 200px; padding: 1rem;">
+            {% set stages = {
+            constants.EWF__LABEL__NORMAL: "Editorial Review (SV < 3)",
+            constants.EWF__LABEL__MANED: "Managing Editor Review (3 <= SV < 10)",
+            constants.EWF__LABEL__INTEGRITY_ETHICS: "Integrity and Ethics Review (SV >= 10)",
+            constants.EWF__LABEL__REJECTED: "Rejected"
+            } %}
+            <p>
+                You have answered all the questions. Please review them below.
+                Based on your answers, the recommended next stage is:
+                <strong class="recommended-stage">{{ stages[recommendation.code] }}</strong>
+            </p>
+
+            {# Recommended action #}
+            <form action="{{ event.get_route() }}" method="post">
+                <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
+                <input type="hidden" name="application" value="{{ application.id }}">
+                <input type="hidden" name="async" value="n">
+                <input type="hidden" name="label" value="{{ stages[recommendation.code] }}">
+
+                <button type="submit" class="assign recommended-action button button--cta">
+                    {% if recommendation.code == constants.EWF__LABEL__REJECTED %}
+                    <strong>Reject</strong> and finish triage (Recommended)
+                    {% else %}
+                    Move to <strong>{{ stages[recommendation.code] }}</strong> and finish triage (Recommended)
+                    {% endif %}
+                </button>
+            </form>
+
+            {# Alternative action #}
+            <p>Alternatively, set the stage manually.</p>
+
+            <p>
+                <strong>
+                    Proceed with caution: this is not a recommended action for this application.
+                </strong>
+            </p>
+
+            <form action="{{ event.get_route() }}" method="post" style="margin-bottom: 0">
+                <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
+                <input type="hidden" name="application" value="{{ application.id }}">
+                <input type="hidden" name="async" value="n">
+
+                <label for="label">Change status to</label>
+
+                <select name="label" id="label" required>
+                    <option value="">Select next step...</option>
+
+                    {% for value, text in stages.items() %}
+                    {% if value != stages[recommendation.code] %}
+                    <option value="{{ value }}">{{ text }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="assign alternative-action">
+                    Move to selected stage and finish triage
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
