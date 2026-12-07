@@ -10,7 +10,7 @@
             <p>
                 You have answered all the questions. Please review them below.
                 Based on your answers, the recommended next stage is:
-                <strong class="recommended-stage">{{ stages[recommendation.code] }}</strong>
+                <span class="tag tag--workflow tag--workflow--{{ recommendation.code }}">{{ stages[recommendation.code] }}</span>
             </p>
 
             {# Recommended action #}

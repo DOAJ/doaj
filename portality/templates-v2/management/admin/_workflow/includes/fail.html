@@ -22,12 +22,11 @@
                 <p>
                     You have answered all required questions. Please review them below.
                     Based on your answers, the recommended next stage is:
-                    <strong class="recommended-stage">{{ stages[recommendation.code] }}</strong>
+                    <span class="tag tag--workflow tag--workflow--reject">{{ stages[recommendation.code] }}</span>
                 </p>
 
                 {% if recommendation.reasons | length > 0 %}
                     <p>This recommendation is based on your answers to the following questions:</p>
-
                     <ul>
                         {% for reason in recommendation.reasons %}
                             <li>{{ reason.question.text }}</li>
@@ -38,14 +37,13 @@
 
 
             {# Rejection form #}
-            <form action="{{ event.get_route() }}" method="post" style="margin-bottom: 0">
+            <form action="{{ event.get_route() }}" method="post" class="next-step-form">
                 <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
                 <input type="hidden" name="application" value="{{ application.id }}">
                 <input type="hidden" name="async" value="n">
                 <input type="hidden" name="onward" value="workflow.workflow_search">
 
-                <div class="row">
-                    <div class="col-md-12">
+                    <div class="form__question">
                         <label for="reject_reason">Select a reason for rejection</label>
 
                         <select name="reject_reason" id="reject_reason">
@@ -56,19 +54,16 @@
                             {% endfor %}
                         </select>
                     </div>
-                </div>
 
-                <div class="row">
-                    <div class="col-md-12">
+                    <div class="form__question">
                         <label for="note">Enter a note</label>
-
                         <textarea name="note" id="note" rows="3" cols="50" placeholder="Note"></textarea>
-
-                        <button type="submit" style="margin: 0">
+                    </div>
+                    <div class="form__question">
+                        <button type="submit" style="margin: 0; width: max-content;">
                             Reject this application
                         </button>
                     </div>
-                </div>
             </form>
 
 

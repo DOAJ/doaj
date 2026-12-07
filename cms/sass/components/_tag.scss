@@ -108,4 +108,24 @@
     border: solid 1px $warm-black;
     background-color: $white;
   }
+  &--reject {
+    background-color: $warm-black;
+    border: solid 1px $warm-black;
+    color: $white;
+  }
+  &--integrity_ethics {
+    background-color: $yellow;
+    border: solid 1px $yellow;
+    color: $white;
+  }
+  &--normal {
+    background-color: $grapefruit;
+    border: solid 1px $grapefruit;
+    color: $white;
+  }
+  &--maned {
+    background-color: $grapefruit;
+    border: solid 1px $grapefruit;
+    color: $white;
+  }
 }
