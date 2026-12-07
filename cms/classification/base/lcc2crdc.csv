@@ -61,6 +61,7 @@ D900-2009,RDF6010105,Europe (General)
 DA1-995,RDF6010104,History of Great Britain
 DAW1001-1051,RDF6010144,History of Central Europe
 DB1-3150,RDF6010144,History of Austria. Liechtenstein. Hungary. Czechoslovakia
+DB2000-3150,RDF6010144,History of Central Europe
 DB1-879,RDF6010144,Austria. Austro-Hungarian Empire
 DB901-999,RDF6010144,Hungary
 DC1-947,RDF6010148,History of France
@@ -109,7 +110,7 @@ GN700-890,RDF6010203,Prehistoric archaeology
 GR1-950,,Folklore
 GT1-7070,RDF5090104,Manners and customs (General)
 GV1-1860,RDF5070103,Recreation. Leisure
-GV1580-1799.4,RDF6040604 or RDF6040605,Dancing
+GV1580-1799.4,RDF60406,Performing arts
 GV181.35-181.6,RDF5030210,Recreation leadership. Administration of recreation services
 GV557-1198.995,RDF5049937 ,Sports
 H,RDF50,Social Sciences
@@ -151,6 +152,7 @@ HD60-60.5,RDF5020511,Social responsibility of business
 HD61,,Risk in industry. Risk management
 HD62,RDF2080107,Standardization. Simplification. Waste
 HD62.2-62.8,RDF5020124,Management of special enterprises
+HD6350-6940.7,RDF5020202,Unionism
 HD6951-6957,RDF50202,Industrial sociology. Social conditions of labor
 HD6958.5-6976,RDF50202,Industrial relations
 HD7088-7252,RDF5020121,Social insurance. Social security. Pension
