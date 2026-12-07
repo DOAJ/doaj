@@ -60,8 +60,8 @@
                         <textarea name="note" id="note" rows="3" cols="50" placeholder="Note"></textarea>
                     </div>
                     <div class="form__question">
-                        <button type="submit" style="margin: 0; width: max-content;">
-                            Reject this application
+                        <button type="submit" style="margin: 0; width: max-content;" class="button {% if recommendation.code == constants.EWF__LABEL__REJECTED %}button--cta{% endif %}">
+                            Reject this application {% if recommendation.code == constants.EWF__LABEL__REJECTED %}(RECOMMENDED){% endif %}
                         </button>
                     </div>
             </form>
