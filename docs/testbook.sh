@@ -50,4 +50,4 @@ mkdir -p $OUTDIR
 
 testbook $BASE_DIR/doajtest/testbook $OUTDIR -t $TESTBOOK_URL -a $DOAJ_URL -r $DOAJ_TEST_FILEBASE
 
-echo "If you are running this locally you can now go to $OUTDIR and run 'python -m SimpleHTTPServer'"
+echo "If you are running this locally you can now go to $OUTDIR and run 'python -m http.server 8080 --bind 127.0.0.1'"

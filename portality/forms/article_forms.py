@@ -757,16 +757,16 @@ class MetadataForm(FormContext):
         self.target = ArticleFormXWalk.form2obj(form=self.form)
 
     def validate(self):
+        # run every check, so all errors are shown at once; any error fails validation, so the view
+        # re-renders the submitted data rather than treating the form as done and blanking it
+        valid = self.form.validate()
         if not self._validate_authors():
             self.author_error = True
+            valid = False
         if not self._validate_other_identifiers():
-            # unlike the author check, fail validation so the article isn't saved without the identifier
             self.other_identifier_error = True
-            self.form.validate()  # still populate the per-field errors for display
-            return False
-        if not self.form.validate():
-            return False
-        return True
+            valid = False
+        return valid
 
     def finalise(self, duplicate_check = True):
         self.form2target()
