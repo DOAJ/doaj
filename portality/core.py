@@ -340,6 +340,16 @@ def setup_jinja(app):
         return ''
     app.jinja_env.filters['debug']=jinja_debug
 
+    from jinja2 import Environment
+
+    original_load = Environment._load_template
+
+    def debug_load(self, name, globals=None):
+        print(f"[JINJA TEMPLATE] {name}")
+        return original_load(self, name, globals)
+
+    Environment._load_template = debug_load
+
     # a jinja filter that parses a string to json
     def parse_json(value):
         return json.loads(value) if isinstance(value, str) else value

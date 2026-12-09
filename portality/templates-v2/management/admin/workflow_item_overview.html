@@ -195,9 +195,9 @@
         </div>
         <div class="col-md-4">
             {% if not locked_by_another_user %}
-            <h3 class="label"> Locked for editing until <span id="lock_expires"
+            <p class="label"> Locked for editing until <span id="lock_expires"
                                                               data-timestamp="{{ lock.utc_expires() }}">{{ lock.expire_formatted() }} UTC</span>
-            </h3>
+            </p>
 
             <button type="button" class="button" id="unlock" data-type="{{ application.es_type }}"
                     data-id="{{ application.id }}">

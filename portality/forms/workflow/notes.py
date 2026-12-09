@@ -5,7 +5,7 @@ from formulaic.serialise.form.controls import Hidden, Textarea, TextInput
 from formulaic.serialise.form.core import CompoundFieldCapability, FormCapability, FormObject, FormFieldCapability, \
     FormSerialiser, FormDataParser, GenericFormStructureCapability
 from portality.forms.workflow.core import GenericField, GenericControl, GenericROFieldRenderer, \
-    GenericROControlRenderer, GenericCompound, JinjaCompoundRenderer, JinjaFormRenderer, GenericElementList
+    GenericROControlRenderer, GenericCompound, JinjaCompoundRenderer, JinjaFormRenderer, GenericElementList, NotesROTextFieldRenderer
 from portality.models import Application
 from portality.ui import templates
 
@@ -52,7 +52,7 @@ class NoteCreated(Field):
     class C(FormFieldCapability):
         label = "Created"
         control_class = TextInput
-        render_class = GenericROFieldRenderer
+        render_class = NotesROTextFieldRenderer
         control_render_class = GenericROControlRenderer
 
     name = "note_created"
@@ -61,9 +61,9 @@ class NoteCreated(Field):
 class NoteLastUpdated(Field):
     class C(FormFieldCapability):
         label = "Last Updated"
-        control_class = TextInput
-        render_class = GenericROFieldRenderer
-        control_render_class = GenericROControlRenderer
+        control_class = Hidden
+        render_class = GenericField
+        control_render_class = GenericControl
 
     name = "note_last_updated"
     capabilities = (C(),)
@@ -72,7 +72,7 @@ class NoteAuthor(Field):
     class C(FormFieldCapability):
         label = "Author"
         control_class = TextInput
-        render_class = GenericROFieldRenderer
+        render_class = NotesROTextFieldRenderer
         control_render_class = GenericROControlRenderer
 
     name = "note_author"
@@ -89,10 +89,10 @@ class Note(Structure):
         repeatable_initial = 0
         order = [
             "note_id",
-            "note_text",
-            "note_created",
             "note_last_updated",
-            "note_author"
+            "note_created",
+            "note_author",
+            "note_text",
         ]
         render_class = NoteCompoundRenderer
         list_render_class = GenericElementList

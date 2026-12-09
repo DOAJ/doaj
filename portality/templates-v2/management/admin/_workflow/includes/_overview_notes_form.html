@@ -1,41 +1,34 @@
 <form id="{{ form.name }}"
       method="{{ form.method }}"
       {% for k, v in form.attributes %}{{ k }}="{{ v }}" {% endfor %}
+      style="margin-top: 3rem;"
     >
 
-    <div class="row">
-        <div class="col-md-6">
-            <h3>{{ form.label }}</h3>
-        </div>
-        <div class="col-md-6 text-right">
-            <button type="submit" class="btn btn-primary" data-note-action="add" style="margin-top: 10px;">Add</button>
-        </div>
+    <div class="header">
+        <h2>{{ form.label }}</h2>
+        <button type="submit" class="btn btn-primary" data-note-action="add">Add a note</button>
     </div>
 
-    <div class="error-container">
     {% if form.has_nested_errors() %}
-        <div class="error" style="color: red; font-weight: bold;">
-            There are errors in the form. Please correct them and try again.
-        </div>
+    <div class="error-container">
+        There are errors in the form. Please correct them and try again.
+    </div>
     {% endif %}
     {% if form.displayable_errors %}
+    <div class="error-container">
         {% for error in form.displayable_errors %}
-            <div class="error" style="color: red; font-weight: bold;">
-                {{ form.error_message(error) }}
-            </div>
+            {{ form.error_message(error) }}
         {% endfor %}
+    </div>
     {% endif %}
-    </div>
 
-    <div class="page">
-        <section class="page-content">
-            {% for element in form.elements %}
-                {% autoescape off %}
-                    {{ element.renderer.draw(element, application=application, wfc=wfc) }}
-                {% endautoescape %}
-            {% endfor %}
-        </section>
-    </div>
+    <section class="page-content">
+        {% for element in form.elements %}
+            {% autoescape off %}
+                {{ element.renderer.draw(element, application=application, wfc=wfc) }}
+            {% endautoescape %}
+        {% endfor %}
+    </section>
 </form>
 
 <script>

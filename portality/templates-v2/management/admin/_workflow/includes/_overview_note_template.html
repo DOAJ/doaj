@@ -1,5 +1,11 @@
 <fieldset style="display: none" id="{{ compound.name }}" {% for k, v in compound.attributes %}{{ k }}="{{ v }}" {% endfor %} data-note-role="template">
-    <div class="error-container"></div>
+    {% if compound.displayable_errors %}
+        <div class="error-container">
+            {% for error in compound.displayable_errors %}
+                {{ compound.error_message(error) }}
+            {% endfor %}
+        </div>
+        {% endif %}
 
     {% for element in compound.elements %}
         {% autoescape off %}
