@@ -90,9 +90,9 @@ input[disabled] + label {
   &:hover,
   &:active,
   &:focus {
-    background-color: $grapefruit;
-    border-color: $grapefruit;
-    color: $warm-black;
+    background-color: $warm-black;
+    border-color: $warm-black;
+    color: $white;
   }
 }
 
@@ -133,6 +133,18 @@ button[type="submit"].button--secondary {
     top: $spacing-01;
     border-color: currentColor;
     color: currentColor;
+  }
+}
+
+.button--warning {
+  background-color: $white;
+  border-color: $sanguine;
+  color: $sanguine;
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: $sanguine;
+    color: $white;
   }
 }
 

@@ -1120,6 +1120,24 @@ body.dashboard {
       * {
         margin-bottom: 0;
       }
+      &.next-step-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+        .form__question {
+          display: flex;
+          flex-direction: column;
+          margin-top: 0;
+          min-width: 50%;
+          input, select, textarea {
+            width: 100%;
+          }
+          button {
+            width: max-content;
+          }
+        }
+      }
     }
     .input {
       &--inline {
