@@ -18,13 +18,11 @@
         {{ element.renderer.draw(element, application=application, wfc=wfc) }}
         {% endautoescape %}
         {% endfor %}
-        <p style="font-family: monospace; color: hotpink">[BUTTONS START]</p>
         <div class="note-buttons-container">
             <button type="submit" class="btn btn-primary" data-note-action="update">Update
             </button>
             <button type="button" class="btn btn-secondary" data-note-action="remove"><span data-feather="x" aria-hidden="true"></span> Remove
             </button>
         </div>
-        <p style="font-family: monospace; color: hotpink">[BUTTONS END]</p>
     </fieldset>
 </li>

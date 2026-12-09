@@ -1163,6 +1163,11 @@ body.dashboard {
           flex-direction: row;
           justify-content: space-between;
           align-items: center;
+          margin-bottom: 1rem;
+        }
+        ul {
+          list-style-type: none;
+          padding-left: 0;
         }
         input, textarea {
           width: 100%;
@@ -1173,6 +1178,8 @@ body.dashboard {
           display: flex;
           flex-direction: row;
           justify-content: space-between;
+          padding-bottom: 1rem;
+          margin-top: -0.25rem;
         }
       }
     }
