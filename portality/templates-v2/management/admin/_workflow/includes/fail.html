@@ -1,39 +1,109 @@
-<div class="reject" style="border: 1px solid #ccc; padding: 10px; margin-top: 10px;">
-    <form action="{{ event.get_route() }}" method="post" style="margin-bottom: 0">
-        <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
-        <input type="hidden" name="application" value="{{ application.id }}">
-        <input type="hidden" name="async" value="n">
-        <input type="hidden" name="onward" value="workflow.workflow_search">
-    <div class="row">
-        <div class="col-md-12">
-            <label for="reject_reason">Select a reason for rejection</label>
-            <select name="reject_reason" id="reject_reason">
-              <option value="">Other</option>
-              {% for v in config.get('QUICK_REJECT_REASONS', []) %}
-                <option value="{{ v }}">{{ v }}</option>
-              {% endfor %}
-            </select>
+<div class="row">
+    <div class="col-md-12 recommendation">
+        <div class="rejection-content" style="background-color: #F6F4F4; min-height: 200px; padding: 1rem;">
+
+            {% set stages = {
+                constants.EWF__LABEL__NORMAL: "Editorial Review (SV < 3)",
+                constants.EWF__LABEL__MANED: "Managing Editor Review (3 <= SV < 10)",
+                constants.EWF__LABEL__INTEGRITY_ETHICS: "Integrity and Ethics Review (SV >= 10)",
+                constants.EWF__LABEL__REJECTED: "Rejected"
+            } %}
+
+            {# Recommendation information #}
+            {% if reject_not_recommended %}
+                <p>You are about to reject this application.</p>
+
+                <p>
+                    <strong>
+                        Proceed with caution: this is not a recommended action for this application.
+                    </strong>
+                </p>
+            {% else %}
+                <p>
+                    You have answered all required questions. Please review them below.
+                    Based on your answers, the recommended next stage is:
+                    <strong>{{ stages[recommendation.code] }}</strong>
+                </p>
+
+                {% if recommendation.reasons | length > 0 %}
+                    <p>This recommendation is based on your answers to the following questions:</p>
+                    <ul>
+                        {% for reason in recommendation.reasons %}
+                            <li>{{ reason.question.text }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endif %}
+
+
+            {# Rejection form #}
+            <form action="{{ event.get_route() }}" method="post" class="next-step-form">
+                <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
+                <input type="hidden" name="application" value="{{ application.id }}">
+                <input type="hidden" name="async" value="n">
+                <input type="hidden" name="onward" value="workflow.workflow_search">
+
+                    <div class="form__question">
+                        <label for="reject_reason">Select a reason for rejection</label>
+
+                        <select name="reject_reason" id="reject_reason">
+                            <option value="">Other</option>
+
+                            {% for v in config.get('QUICK_REJECT_REASONS', []) %}
+                                <option value="{{ v }}">{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form__question">
+                        <label for="note">Enter a note</label>
+                        <textarea name="note" id="note" rows="3" cols="50" placeholder="Note"></textarea>
+                    </div>
+                    <div class="form__question">
+                        <button type="submit" style="margin: 0; width: max-content;" class="button {% if recommendation.code == constants.EWF__LABEL__REJECTED %}button--cta{% endif %}">
+                            Reject this application {% if recommendation.code == constants.EWF__LABEL__REJECTED %}(RECOMMENDED){% endif %}
+                        </button>
+                    </div>
+            </form>
+
+
+            {# Alternative action — only when rejection is recommended
+               and the triage completion action is available #}
+
+            {% if not reject_not_recommended and event_triaged and event_triaged.is_available(current_user) %}
+
+                <p>Alternatively, set the stage manually.</p>
+
+                <p>
+                    <strong>
+                        Proceed with caution: this is not a recommended action for this application.
+                    </strong>
+                </p>
+
+                <form action="{{ event_triaged.get_route() }}" method="post" style="margin-bottom: 0">
+                    <input type="hidden" name="workflow_control" value="{{ wfc.id }}">
+                    <input type="hidden" name="application" value="{{ application.id }}">
+                    <input type="hidden" name="async" value="n">
+
+                    <label for="label">Change status to</label>
+
+                    <select name="label" id="label" required>
+                        <option value="">Select next step...</option>
+
+                        {% for value, text in stages.items() %}
+                            {% if value != constants.EWF__LABEL__REJECTED %}
+                                <option value="{{ value }}">{{ text }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="assign alternative-action">
+                        Move to the selected stage and finish triage
+                    </button>
+                </form>
+
+            {% endif %}
+
         </div>
     </div>
-    <div class="row">
-    <div class="col-md-12">
-        <label for="note">Enter a note</label>
-        <textarea name="note" id="note" rows="3" cols="50" placeholder="Note"></textarea>
-{#        <label for="embargo_end">Enter an embargo end date</label>#}
-{#        <input type="date" name="embargo_end" placeholder="Embargo End Date">#}
-        <button type="submit" style="margin: 0 0 0 0">Reject this application</button>
-    </div>
-    </div>
-    </form>
 </div>
-
-
-
-{#                <button type="button"#}
-{#                        class="btn btn--non-recommended"#}
-{#                        id="show-rejection-section"#}
-{#                        aria-expanded="false"#}
-{#                        aria-controls="rejection_section"#}
-{#                >#}
-{#                    <span data-feather="alert-circle"></span> Reject this application (non-recommended)#}
-{#                </button>#}
