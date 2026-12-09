@@ -142,6 +142,7 @@ WORKFLOW_RO_JUST_CONTROL_FIELD = "management/admin/_workflow/includes/_ro_just_c
 WORKFLOW_RO_COMPLIANCE_FIELD = "management/admin/_workflow/includes/_ro_compliance_field.html"
 WORKFLOW_RO_RADIO_CONTROL = "management/admin/_workflow/includes/_ro_radio_control.html"
 WORKFLOW_RO_GENERIC_CONTROL = "management/admin/_workflow/includes/_ro_generic_control.html"
+WORKFLOW_RO_NOTES_TEXT = "management/admin/_workflow/includes/_ro_overview_notes_text.html"
 
 # Reusable application form components
 AF_ENTRY_GOUP = "_application-form/includes/_entry_group.html"

@@ -1,0 +1,17 @@
+{% for item in field.control %}
+    <label
+        class="sr-only"
+        {% for attr, value in item.label.attrs.items() %}
+            {{ attr }}="{{ value }}"
+        {% endfor %}
+    >
+        {{ item.label.content }}
+    </label>
+
+    <input
+        disabled="disabled"
+        {% for attr, value in item.control.attrs.items() %}
+            {{ attr }}="{{ value }}"
+        {% endfor %}
+    >
+{% endfor %}

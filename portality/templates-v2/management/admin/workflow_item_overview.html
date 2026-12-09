@@ -22,7 +22,7 @@
 {% block body_class %}{{ super() }} ew{% endblock %}
 
 {% block admin_header %}
-{% include "management/admin/_workflow/includes/_header.html" %}
+{% include "management/admin/_workflow/includes/_header.html" with context %}
 {% endblock %}
 {% block admin_content %}
 <div class="overview-page">
@@ -55,20 +55,66 @@
             {% endif %}
 
             {% if event_assign and event_assign.is_available(current_user) %}
-            <div class="assign">
-                {% with event = event_assign %}
-                {% include event_assign.template %}
-                {% endwith %}
-            </div>
+            <button type="button"
+                    class="button"
+                    aria-expanded="false"
+                    aria-controls="assign_section"
+                    onclick="
+        const section = document.getElementById('assign_section');
+        section.hidden = !section.hidden;
+        this.setAttribute('aria-expanded', String(!section.hidden));
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+    ">
+                Assign someone
+            </button>
             {% endif %}
 
             {% if event_reassign and event_reassign.is_available(current_user) %}
             <div class="reassign">
-                {% with event = event_reassign %}
-                {% include event_reassign.template %}
+                <button type="button"
+                    class="button"
+                    aria-expanded="false"
+                    aria-controls="reassign_section"
+                    onclick="
+        const section = document.getElementById('reassign_section');
+        section.hidden = !section.hidden;
+        this.setAttribute('aria-expanded', String(!section.hidden));
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+    ">
+                Assign someone else
+            </button>
+            </div>
+            {% endif %}
+            {% if wfc.reviewer %}
+            {% if not locked_by_another_user %}
+            {% if event_unassign and wfc.reviewer_id != current_user.id%}
+            <div>
+                {% with event = event_unassign %}
+                {% include event_unassign.template %}
                 {% endwith %}
             </div>
             {% endif %}
+            {% if event_unclaim and wfc.reviewer_id == current_user.id%}
+            <div>
+                {% with event = event_unclaim %}
+                {% include event_unclaim.template %}
+                {% endwith %}
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+            <div class="lock" style="margin-left: auto;">
+                {% if not locked_by_another_user %}
+            <p class="label"> Locked for editing until <span id="lock_expires"
+                                                              data-timestamp="{{ lock.utc_expires() }}">{{ lock.expire_formatted() }} UTC</span>
+            </p>
+
+            <button type="button" class="button" id="unlock" data-type="{{ application.es_type }}"
+                    data-id="{{ application.id }}" style="margin-bottom: 0; margin-left: auto;">
+                Unlock &amp; Close
+            </button>
+            {% endif %}
+            </div>
         </div>
     </div>
     {% else %}
@@ -82,9 +128,22 @@
         </div>
     </div>
     {% endif %}
-
+    {% if event_assign and event_assign.is_available(current_user) %}
+            <div class="assign event_section" id="assign_section" hidden>
+                {% with event = event_assign %}
+                {% include event_assign.template %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    {% if event_reassign and event_reassign.is_available(current_user) %}
+            <div class="reassign event_section" id="reassign_section" hidden>
+                {% with event = event_reassign %}
+                {% include event_reassign.template %}
+                {% endwith %}
+            </div>
+            {% endif %}
     {% if event_reject and event_reject.is_available(current_user) and recommendation.code != constants.EWF__LABEL__REJECTED %}
-    <div id="rejection_section" hidden>
+    <div id="rejection_section" class="event_section" hidden>
         {% with event = event_reject %}
         {% set reject_not_recommended = True %}
         {% include event_reject.template with context %}
@@ -162,7 +221,7 @@
                                          stroke-linejoin="round" class="feather feather-user" aria-hidden="true"><path
                                             d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7"
                                                                                                          r="4"></circle></svg>
-                                    {{ wfc.reviewer.id }}
+                                    {{ "me" if wfc.reviewer.id == current_user.id else wfc.reviewer.id }}
                                 </a>
                             </small>
                         </span>
@@ -194,37 +253,6 @@
             </section>
         </div>
         <div class="col-md-4">
-            {% if not locked_by_another_user %}
-            <h3 class="label"> Locked for editing until <span id="lock_expires"
-                                                              data-timestamp="{{ lock.utc_expires() }}">{{ lock.expire_formatted() }} UTC</span>
-            </h3>
-
-            <button type="button" class="button" id="unlock" data-type="{{ application.es_type }}"
-                    data-id="{{ application.id }}">
-                Unlock &amp; Close
-            </button>
-            {% endif %}
-            {% if wfc.reviewer %}
-            Assigned To: {{ wfc.reviewer.name }} ({{ wfc.reviewer.id }})
-            {% if not locked_by_another_user %}
-
-            {% if event_unclaim and wfc.reviewer_id == current_user.id%}
-            <div>
-                {% with event = event_unclaim %}
-                {% include event_unclaim.template %}
-                {% endwith %}
-            </div>
-            {% endif %}
-            {% if event_unassign and wfc.reviewer_id != current_user.id%}
-            <div>
-                {% with event = event_unassign %}
-                {% include event_unassign.template %}
-                {% endwith %}
-            </div>
-            {% endif %}
-            {% endif %}
-            {% endif %}
-
             {% set owner = application.owner_account %}
             {% if owner and owner.email %}
             <a href="mailto:{{ owner.email }}">{{ owner.email }}</a>

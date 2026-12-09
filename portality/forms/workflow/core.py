@@ -98,3 +98,6 @@ class ListEntryROFieldRenderer(JinjaFieldRenderer):
 
 class JustControlROFieldRenderer(JinjaFieldRenderer):
     template = templates.WORKFLOW_RO_JUST_CONTROL_FIELD
+
+class NotesROTextFieldRenderer(JinjaFieldRenderer):
+    template = templates.WORKFLOW_RO_NOTES_TEXT
