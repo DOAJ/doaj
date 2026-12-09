@@ -14,7 +14,8 @@
     </head>
     <body>
 
-        <!-- a record with publisher_item identifiers: an article number, an eLocator and a PII -->
+        <!-- a record with publisher_item identifiers: an article number, an eLocator, a Handle, a PII, a PMID
+             and an unnamed "other" identifier -->
         <journal>
             <journal_metadata>
                 <full_title>Article Identifiers</full_title>
@@ -51,7 +52,12 @@
                 <publisher_item>
                     <item_number item_number_type="article_number">AN-4.4.2</item_number>
                     <item_number item_number_type="eLocator">e4.4.2</item_number>
+                    <!-- Crossref's identifier id_type has no handle/ark/urn/purl, so a Handle can only be sent as an
+                         item_number (whose type is free text, max 3 item_numbers, values max 32 characters) -->
+                    <item_number item_number_type="handle">20.500.12345/crossref-442</item_number>
                     <identifier id_type="pii">S0000-0000(24)4.4.2-X</identifier>
+                    <identifier id_type="pmid">38000442</identifier>
+                    <identifier id_type="other">CR-OTHER-442</identifier>
                 </publisher_item>
                 <doi_data>
                     <doi>10.1234/td-ids-crossref-4.4.2</doi>

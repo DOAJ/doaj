@@ -136,7 +136,8 @@ tests:
   - step: Find the article "Identifiers uploaded from DOAJ XML" (e.g. from the journal's ToC, linked on the testdrive
       page) and open its public page
     results:
-    - It lists two Handles, an ARK, a URN, a DOR, a PURL and a "local id" identifier
+    - It lists two Handles, an ARK, a URN, a DOR, a PURL, a "local id" identifier "LOCAL-DOAJ-XML-1" and an
+      identifier with no name, "UNNAMED-DOAJ-XML-1", under the heading "Other identifier"
     - '"eLocation ID" shows "e2024"'
   - step: Upload the file "identifiers_invalid_format.xml" from the DOAJ folder in resources
     resource: /xml_upload_test_package/DOAJ/identifiers_invalid_format.xml
@@ -162,15 +163,28 @@ tests:
     - After processing, the upload is successful and one article was created
   - step: Open the public page of the article "Identifiers uploaded from Crossref 4.4.2 XML"
     results:
-    - 'It lists an "article_number" identifier "AN-4.4.2" and a "pii" identifier "S0000-0000(24)4.4.2-X", as plain
-      text'
+    - The Handle "20.500.12345/crossref-442" is listed under "Handle", linking to https://hdl.handle.net/20.500.12345/crossref-442
+    - 'As plain text: an "article_number" identifier "AN-4.4.2", a "pii" identifier "S0000-0000(24)4.4.2-X", a
+      "pmid" identifier "38000442" and "CR-OTHER-442" under "Other identifier"'
     - '"eLocation ID" shows "e4.4.2" (the publisher_item eLocator)'
     - The DOI is still "10.1234/td-ids-crossref-4.4.2"
   - step: Repeat with "identifiers.xml" from the Crossref 5.3.1 folder, choosing the Crossref 5.3.1 schema
     resource: /xml_upload_test_package/Crossref/5.3.1/identifiers.xml
     results:
-    - The article "Identifiers uploaded from Crossref 5.3.1 XML" shows "article_number" AN-5.3.1, "pii"
-      S0000-0000(24)5.3.1-X and eLocation ID "e5.3.1"
+    - The article "Identifiers uploaded from Crossref 5.3.1 XML" shows the Handle 20.500.12345/crossref-531 (linked),
+      "article_number" AN-5.3.1, "pii" S0000-0000(24)5.3.1-X, "pmid" 38000531, "Other identifier" CR-OTHER-531 and
+      eLocation ID "e5.3.1"
+  - step: Upload the file "identifiers_invalid_format.xml" from the Crossref 4.4.2 folder, choosing the Crossref 4.4.2
+      schema
+    resource: /xml_upload_test_package/Crossref/4.4.2/identifiers_invalid_format.xml
+    results:
+    - After processing, the upload has failed
+    - The reason given includes 'Invalid HANDLE identifier "not-a-handle"'
+  - step: Repeat with "identifiers_invalid_format.xml" from the Crossref 5.3.1 folder, choosing the Crossref 5.3.1
+      schema
+    resource: /xml_upload_test_package/Crossref/5.3.1/identifiers_invalid_format.xml
+    results:
+    - The upload fails with the same reason
 
 - title: Identifiers in OAI-PMH and the API
   context:
