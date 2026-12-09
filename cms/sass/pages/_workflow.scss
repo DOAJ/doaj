@@ -1131,12 +1131,11 @@ body.dashboard {
       flex-wrap: wrap;
     }
 
-    form {
-      * {
-        margin-bottom: 0;
-      }
-
-      &.next-step-form {
+    .event_section {
+      background-color: #F6F4F4;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      form {
         display: flex;
         flex-direction: column;
         gap: 1rem;
@@ -1156,6 +1155,23 @@ body.dashboard {
             width: max-content;
           }
         }
+        &#assignment_form {
+          flex-direction: row;
+          .form__question {
+            flex-direction: row;
+            align-items: baseline;
+            label {
+              min-width: max-content;
+              margin-right: .5rem;
+            }
+          }
+        }
+      }
+    }
+
+    form {
+      * {
+        margin-bottom: 0;
       }
 
       &#notes {

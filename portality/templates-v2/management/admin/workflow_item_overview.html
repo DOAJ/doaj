@@ -55,18 +55,34 @@
             {% endif %}
 
             {% if event_assign and event_assign.is_available(current_user) %}
-            <div class="assign">
-                {% with event = event_assign %}
-                {% include event_assign.template %}
-                {% endwith %}
-            </div>
+            <button type="button"
+                    class="button"
+                    aria-expanded="false"
+                    aria-controls="assign_section"
+                    onclick="
+        const section = document.getElementById('assign_section');
+        section.hidden = !section.hidden;
+        this.setAttribute('aria-expanded', String(!section.hidden));
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+    ">
+                Assign someone
+            </button>
             {% endif %}
 
             {% if event_reassign and event_reassign.is_available(current_user) %}
             <div class="reassign">
-                {% with event = event_reassign %}
-                {% include event_reassign.template %}
-                {% endwith %}
+                <button type="button"
+                    class="button"
+                    aria-expanded="false"
+                    aria-controls="reassign_section"
+                    onclick="
+        const section = document.getElementById('reassign_section');
+        section.hidden = !section.hidden;
+        this.setAttribute('aria-expanded', String(!section.hidden));
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+    ">
+                Assign someone else
+            </button>
             </div>
             {% endif %}
             {% if wfc.reviewer %}
@@ -112,9 +128,22 @@
         </div>
     </div>
     {% endif %}
-
+    {% if event_assign and event_assign.is_available(current_user) %}
+            <div class="assign event_section" id="assign_section" hidden>
+                {% with event = event_assign %}
+                {% include event_assign.template %}
+                {% endwith %}
+            </div>
+        {% endif %}
+    {% if event_reassign and event_reassign.is_available(current_user) %}
+            <div class="reassign event_section" id="reassign_section" hidden>
+                {% with event = event_reassign %}
+                {% include event_reassign.template %}
+                {% endwith %}
+            </div>
+            {% endif %}
     {% if event_reject and event_reject.is_available(current_user) and recommendation.code != constants.EWF__LABEL__REJECTED %}
-    <div id="rejection_section" hidden>
+    <div id="rejection_section" class="event_section" hidden>
         {% with event = event_reject %}
         {% set reject_not_recommended = True %}
         {% include event_reject.template with context %}
