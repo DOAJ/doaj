@@ -34,6 +34,14 @@ board:
   coi:
     2024: https://docs.google.com/document/d/1EH5xRa3Zxee8k8LGwSMDK3UPbKSHjVHdqgVAy8KCyWs/edit?usp=drive_link
 
+- name: Michael Donaldson
+  institution: Canadian Science Publishing
+  country: Canada
+  photo: "Donaldson_headshot.jpg"
+  bio: "Michael R. Donaldson is Director of Strategic Initiatives at Canadian Science Publishing, an independent, not-for-profit publisher of international scientific journals. Since joining in 2014, he has held roles in editorial leadership, journal development, open access, and strategic partnerships. His current work focuses on open access policy and working with libraries and research organizations to develop sustainable publishing models, including diamond open access. Michael chairs the DOAJ Advisory Board and serves on the Coalition Publica Stakeholder Advisory Committee. He is an adjunct professor in the Department of Biology at Carleton University and holds a PhD from the University of British Columbia, where his research focused on fisheries ecology and conservation."
+  coi:
+    2026: https://drive.google.com/file/d/1jzgFBuep3GmzUbv1Z-wcZ8MTCIO5we4L/view?usp=drive_link
+
 - name: Susan Veldsman
   institution: Academy of Sciences in South Africa
   country: South Africa
