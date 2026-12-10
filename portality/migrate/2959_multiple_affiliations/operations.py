@@ -11,7 +11,9 @@ SKIP_NEW_FORMAT = "new-format or mixed-format entries"
 SKIP_NO_AFFILIATIONS = "no affiliations"
 SKIP_SOME_MISSING = "affiliation missing from some entries"
 SKIP_REPEATED = "same affiliation repeated"
-SKIP_REASONS = [SKIP_BLANK_NAME, SKIP_NEW_FORMAT, SKIP_NO_AFFILIATIONS, SKIP_SOME_MISSING, SKIP_REPEATED]
+SKIP_NOT_CONSECUTIVE = "entries not consecutive"
+SKIP_REASONS = [SKIP_BLANK_NAME, SKIP_NEW_FORMAT, SKIP_NO_AFFILIATIONS, SKIP_SOME_MISSING, SKIP_REPEATED,
+                SKIP_NOT_CONSECUTIVE]
 
 
 def classify_same_name_groups(authors):
@@ -20,16 +22,20 @@ def classify_same_name_groups(authors):
 
     Only the pattern produced by the old format (one author entry per affiliation) is merged: every
     entry with that name must have a non-blank name, an old-style "affiliation" with a non-empty value
-    and no "affiliations" list, and all of their affiliations must differ. Anything else is more likely
-    to be different people or bad data, so is left as-is.
+    and no "affiliations" list, all of their affiliations must differ, and the entries must be next to
+    each other in the author list (the old format listed one author's entries together). Anything else
+    is more likely to be different people or bad data, so is left as-is. For example, on large
+    collaboration papers the same initials-style name can appear far apart at different institutions.
 
     Returns a tuple of (mergeable, skipped) where:
     - mergeable: dict of name -> number of entries, for the groups that will be merged
     - skipped: dict of name -> (number of entries, reason), for the groups left unmerged
     """
     entries_by_name = {}
-    for author in authors:
+    positions_by_name = {}
+    for i, author in enumerate(authors):
         entries_by_name.setdefault(author.get("name"), []).append(author)
+        positions_by_name.setdefault(author.get("name"), []).append(i)
 
     mergeable = {}
     skipped = {}
@@ -50,6 +56,8 @@ def classify_same_name_groups(authors):
             skipped[name] = (len(entries), SKIP_SOME_MISSING)
         elif len(set(present)) < len(present):
             skipped[name] = (len(entries), SKIP_REPEATED)
+        elif positions_by_name[name][-1] - positions_by_name[name][0] != len(entries) - 1:
+            skipped[name] = (len(entries), SKIP_NOT_CONSECUTIVE)
         else:
             mergeable[name] = len(entries)
     return mergeable, skipped
