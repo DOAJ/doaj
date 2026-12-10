@@ -156,7 +156,9 @@ if __name__ == "__main__":
                         help="also list articles that would only have their 'affiliation' field converted")
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
+    # force: replace any handlers already set up on the root logger, which otherwise make this a no-op
+    # and lose the summary (as happened on production)
+    logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout, force=True)
     # don't log every scroll request
     for noisy in ("elasticsearch", "opensearch", "urllib3"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
