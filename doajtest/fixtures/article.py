@@ -241,7 +241,7 @@ ARTICLE_SOURCE = {
         "author": [
             {
                 "name": "The Author",
-                "affiliations": ["University Cottage Labs"],
+                "affiliation": "University Cottage Labs",
                 "orcid_id": "https://orcid.org/0000-0001-1234-1234"
             },
         ],
@@ -318,10 +318,8 @@ ARTICLE_STRUCT = {
 
                 "author": {
                     "fields": {
-                        "name": {"coerce": "unicode"}
-                    },
-                    "lists": {
-                        "affiliations": {"contains": "field", "coerce": "unicode"}
+                        "name": {"coerce": "unicode"},
+                        "affiliation": {"coerce": "unicode"}
                     }
                 },
 
