@@ -662,7 +662,7 @@ doaj.triage.questions.Question = class {
                     console.log("607")
                     doaj.triage.questions.currentQuestion.activateNext();
                 }
-                doaj.triage.recommendation.setWasAnnouncedBefore(true);
+                // doaj.triage.recommendation.setWasAnnouncedBefore(true);
             }
         });
     }
@@ -844,7 +844,7 @@ doaj.triage.questions.ActionQuestion = class extends doaj.triage.questions.Quest
                 if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore) {
                     this.activateNext();
                 }
-                doaj.triage.recommendation.setWasAnnouncedBefore(true);
+                // doaj.triage.recommendation.setWasAnnouncedBefore(true);
             },
 
             onFailure: () => {
