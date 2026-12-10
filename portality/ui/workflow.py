@@ -55,6 +55,18 @@ class EventUI:
         return True
 
 #########################################
+## Read Only UI
+
+class ReadOnlyStateUI(StateUI):
+    @property
+    def events(self):
+        return []
+
+    @property
+    def actions(self):
+        return []
+
+#########################################
 ## Triage Module UI
 
 class TriageStateUI(StateUI):
@@ -173,4 +185,4 @@ class StateUIFactory:
         match module:
             case Modules.TRIAGE:
                 return TriageStateUI(state)
-        return None
+        return ReadOnlyStateUI(state)
