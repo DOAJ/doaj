@@ -2,6 +2,18 @@
 
 **Note, issue refs on the doajPM (project management) board aren't public.**
 
+### 8.8.0
+Static pages update
+
+Permit multiple affiliations in article metadata
+https://github.com/DOAJ/doajPM/issues/2959
+
+Error text when applying journal has same homepage as one indexed already
+https://github.com/DOAJ/doajPM/issues/4365
+
+Prefer HTTPS links on application form
+https://github.com/DOAJ/doajPM/issues/4370
+
 ### 8.7.10
 Static pages update
 Timestamps in huey error logs
