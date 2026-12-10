@@ -28,6 +28,7 @@
             {% set is_form_view = request.endpoint == "workflow.triage_form" %}
             {% set is_overview_view = request.endpoint == "workflow.workflow_item_overview" %}
             <div class="top">
+                {% if wfc.module == "triage" %}
                 <nav class="view-switcher" aria-label="Change the view">
                     <a
                             href="{{ url_for('workflow.triage_form', application_id=application.id) }}"
@@ -61,6 +62,9 @@
                         Overview
                     </a>
                 </nav>
+                {% else %}
+                    READ ONLY
+                {% endif %}
             </div>
             {% if is_form_view %}
             <div class="bottom">

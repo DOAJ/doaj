@@ -9,7 +9,7 @@ from portality.bll.exceptions import AuthoriseException
 from portality.bll.services.workflow.core import Claim, Unclaim, Unassign, Fail, Assign, Reassign
 from portality.bll.services.workflow.rejected import Rejected
 from portality.bll.services.workflow.triage import AwaitingTriage, TriageAssessmentInProgress, \
-    TriageAssessmentMinimalReview, RescindMinimalReview, MinimalReview, Triaged
+    TriageAssessmentMinimalReview, RescindMinimalReview, MinimalReview, Triaged, MODULE_TRIAGE
 from portality.decorators import ssl_required, write_required, restrict_to_role
 from portality.forms.workflow.notes import StandAloneNotesProcessor
 from portality.forms.workflow.submission.processors import OriginalROFormProcessor
@@ -55,13 +55,12 @@ def workflow_search():
 @ssl_required
 @write_required()
 def workflow_item_overview(application_id):
-
-    svc = DOAJ.applicationService()
+    app_svc = DOAJ.applicationService()
     application_lock = None
     locked_by_another_user = False
     application = None
     try:
-        application, application_lock = svc.application(application_id, lock_application=True, lock_account=current_user._get_current_object())
+        application, application_lock = app_svc.application(application_id, lock_application=True, lock_account=current_user._get_current_object())
     except lock.Locked as e:
         application_lock = e.lock
         locked_by_another_user = True
@@ -94,8 +93,8 @@ def workflow_item_overview(application_id):
     #     locked_by_another_user = True
     #     wfc_lock = e.lock
 
-    svc = DOAJ.workflowService()
-    state = svc.state_for_application(application_id)
+    wf_svc = DOAJ.workflowService()
+    state = wf_svc.state_for_application(application_id)
     ui = StateUIFactory.get(state)
 
     # generate the read-only view of the original application
@@ -228,6 +227,10 @@ def triage_form(application_id):
         wfc = models.WorkflowControl.find_by_application(application_id)
     if wfc is None:
         abort(404)
+
+    if wfc.module != MODULE_TRIAGE:
+        the_lock.delete()  # delete the lock, as we don't need it any more
+        abort(403)
 
     if request.method == "GET":
         processor = TriageFormProcessor(source_application=application, source_wfc=wfc)

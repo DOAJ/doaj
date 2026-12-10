@@ -32,32 +32,25 @@
     {% include "management/admin/_workflow/includes/icons/action-answer.html" %}
 {% endset %}
 
-{#Radio Controls<br>#}
-{% set answer = namespace(value="not_answered", display="") %}
+{% set answer = namespace(value="not_answered", values=[], displays=[], display="") %}
 {% for control in controls %}
-
-{#    {% if control.label %}#}
-{#        <strong>{{ control.label.content }}</strong>#}
-{#    {% endif %}#}
-
     {% set input=control.control %}
     {% if input.attrs.checked %}
         {% set answer.value = input.attrs.value %}
-        {% set answer.display = control.label.content %}
+        {% set answer.values = answer.values + [input.attrs.value] %}
+        {% set answer.displays = answer.displays + [control.label.content] %}
+        {% set answer.display = answer.displays | join(", ") %}
     {% endif %}
-{#    {% set content = {"value": ""} %}#}
-{#    {% if input.content %}#}
-{#        {% set content.value=render_content(input.content) %}#}
-{#    {% endif %}#}
 {% endfor %}
+
 {% autoescape off %}
-    {% if answer.value == "compliant" %}
+    {% if answer.values | length == 1 and answer.value == "compliant" %}
         <span style="color: #3A5959">{{ compliant_icon | safe }}</span>
-    {% elif answer.value == "non_compliant" %}
+    {% elif answer.values | length == 1 and answer.value == "non_compliant" %}
         <span style="color: #982E0A">{{ noncompliant_icon | safe }}</span>
-    {% elif answer.value == "later" %}
+    {% elif answer.values | length == 1 and answer.value == "later" %}
         <span style="color: #F9D950">{{ later_icon | safe }}</span>
-    {% elif answer.value == "action" %}
+    {% elif answer.values | length == 1 and answer.value == "action" %}
         <span style="color: #FD5A3B">{{ action_icon | safe }}</span>
     {% elif compliance == "conditional_compliant" %}
         {{ compliant_icon | safe }}

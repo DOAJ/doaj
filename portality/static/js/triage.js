@@ -307,7 +307,7 @@ doaj.triage.Errors = class {
 
         $('[aria-invalid="true"]').each(function () {
             const $field = $(this);
-            const $errorContainer = $(`#${this.id}---error-container`);
+            const $errorContainer = $(`#${this.name}-error-container`);
 
             if ($errorContainer) {
                 $errorContainer
@@ -662,7 +662,7 @@ doaj.triage.questions.Question = class {
                     console.log("607")
                     doaj.triage.questions.currentQuestion.activateNext();
                 }
-                doaj.triage.recommendation.setWasAnnouncedBefore(true);
+                // doaj.triage.recommendation.setWasAnnouncedBefore(true);
             }
         });
     }
@@ -844,7 +844,7 @@ doaj.triage.questions.ActionQuestion = class extends doaj.triage.questions.Quest
                 if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore) {
                     this.activateNext();
                 }
-                doaj.triage.recommendation.setWasAnnouncedBefore(true);
+                // doaj.triage.recommendation.setWasAnnouncedBefore(true);
             },
 
             onFailure: () => {

@@ -505,7 +505,7 @@ def run_server(host=None, port=None, fake_https=False):
         import pydevd_pycharm as pydevd
         pydevd.settrace(app.config.get('DEBUG_PYCHARM_SERVER', 'localhost'),
                         port=app.config.get('DEBUG_PYCHARM_PORT', 6000),
-                        stdoutToServer=True, stderrToServer=True)
+                        stdout_to_server=True, stderr_to_server=True)
 
     run_kwargs = {}
     if fake_https:

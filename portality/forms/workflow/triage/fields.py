@@ -2528,7 +2528,7 @@ class AdminSpecialException(ComplianceCheckField):
 
 
 class AdminSpecialExceptionNote(NoteField):
-    class C(GeneralNoteCapability):
+    class C(NoteCapability):
         error_messages = {
             IsConditionallyRequired: T.admin_special_exception.validation.note.is_conditionally_required
         }
@@ -2548,12 +2548,6 @@ class SpecialExceptions(Field):
         error_messages = {
             DisallowedValue: T.admin_special_exception.validation.special_exceptions.disallowed_value,
             IsConditionallyRequired: T.admin_special_exception.validation.special_exceptions.is_conditionally_required
-        }
-        alt_render = {
-            "ro": {
-                "render_class": GenericROFieldRenderer,
-                "control_render_class": GenericRORadioRenderer
-            }
         }
         alt_render = {
             "ro": {
