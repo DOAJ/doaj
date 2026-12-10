@@ -1,6 +1,6 @@
 {
-	"new_version": "-20260917_multiple_affiliations",
-	"old_version": "-20250822_ascii_folding",
+	"new_version": "-20261210_multiple_affiliations",
+	"old_version": "-20261112_search_alternative_title",
 	"types": [
 		{
 			"type" : "article",
