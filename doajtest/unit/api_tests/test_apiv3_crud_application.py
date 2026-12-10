@@ -2,6 +2,7 @@ import time
 import json
 from flask import url_for
 from flask_babel import lazy_gettext
+from markupsafe import Markup
 from portality import constants, models
 from doajtest.fixtures.v2 import ApplicationFixtureFactory, JournalFixtureFactory
 from doajtest.fixtures import AccountFixtureFactory
@@ -329,6 +330,24 @@ class TestCrudApplication(DoajTestCase):
         msg = ApplicationsCrudApi._validation_message(FakeFormContext())
         assert "subject" in msg
         assert "This field is required" in msg
+
+    def test_03e_validation_message_strips_markup(self):
+        # some validators (e.g. JournalURLInPublicDOAJ) give a Markup message so it renders as HTML
+        # on the web form; the API message should get the text without the tags, while plain
+        # string messages are left as they are.
+        class FakeFormContext:
+            errors = {
+                "pissn": ["Plain <b> message"],
+                "boai": [Markup('Contact <a href="mailto:helpdesk@doaj.org">helpdesk@doaj.org</a>')],
+                "license": [[Markup('Nested <a href="https://example.com">link</a>')]],
+            }
+
+        msg = ApplicationsCrudApi._validation_message(FakeFormContext())
+        assert "Contact helpdesk@doaj.org" in msg
+        assert "Nested link" in msg
+        assert "<a" not in msg
+        assert "Plain <b> message" in msg
+        assert " | " in msg
 
     def test_04_coerce(self):
         data = ApplicationFixtureFactory.incoming_application()

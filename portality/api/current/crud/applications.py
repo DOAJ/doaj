@@ -16,6 +16,7 @@ from portality.forms.application_forms import ApplicationFormFactory
 from portality.ui import templates
 
 from copy import deepcopy
+from markupsafe import Markup
 
 
 class ApplicationsCrudApi(CrudApi):
@@ -379,6 +380,10 @@ class ApplicationsCrudApi(CrudApi):
         errors = fc.errors
         msg = "The following validation errors were received: "
 
+        def _plain(s):
+            # some validator messages are Markup for display on the web form; strip their tags for API responses
+            return s.striptags() if isinstance(s, Markup) else str(s)
+
         def _expand(errors):
             report = {}
             for fieldName, errorMessages in errors.items():
@@ -392,17 +397,18 @@ class ApplicationsCrudApi(CrudApi):
                         if isinstance(em, dict):
                             for sub, subErrors in em.items():
                                 fieldName = fieldName + "." + sub
-                                em = " ".join(str(s) for s in subErrors)
+                                em = " ".join(_plain(s) for s in subErrors)
                         elif isinstance(em, list):
-                            em = " ".join(str(s) for s in em)
-                        reportable.append(str(em))
+                            em = " ".join(_plain(s) for s in em)
+                        reportable.append(_plain(em))
                     report[fieldName] = list(set(reportable))
 
             return report
 
         # ~~->ApplicationForm:Crosswalk~~
         report = _expand(errors)
+        fields = []
         for fieldName, errorMessages in report.items():
             fieldName = ApplicationFormXWalk.formField2objectField(fieldName)
-            msg += fieldName + " : " + "; ".join(errorMessages)
-        return msg
+            fields.append(fieldName + " : " + "; ".join(errorMessages))
+        return msg + " | ".join(fields)
