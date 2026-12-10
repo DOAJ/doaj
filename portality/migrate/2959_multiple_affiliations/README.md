@@ -11,10 +11,12 @@ author, with an author repeated once per affiliation) to the new format (one aut
 
 1. Convert any `affiliation` (string) field to an `affiliations` (list) field.
 2. Merge same-name author entries into one, combining their affiliations, but only where every entry with
-   that name has a non-blank name and an old-style `affiliation` with a non-empty value, and all of those
-   affiliations are different. Other same-name authors (no affiliations, repeated affiliations, new-format
-   `affiliations`, blank names) are left as separate entries, since they are more likely to be different
-   people or bad data.
+   that name has a non-blank name and an old-style `affiliation` with a non-empty value, all of those
+   affiliations are different, and the entries are next to each other in the author list. Other same-name
+   authors (no affiliations, repeated affiliations, new-format `affiliations`, blank names, entries spread
+   through the list) are left as separate entries, since they are more likely to be different people or
+   bad data. For example, on large collaboration papers, "J. Wang" can appear far apart in the list at
+   different institutions, as different people.
 
 ## Dry Run
 
