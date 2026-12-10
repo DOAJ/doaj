@@ -113,111 +113,111 @@ class PreservationMock:
             "author": [
                 {
                     "name": "Jonathan D. Cherry",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Jesse Mez",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "John F. Crary",
-                    "affiliations": ["Department of Pathology, Fishberg Department of Neuroscience, Friedman Brain Institute, Ronald M. Loeb Center for Alzheimer’s Disease, Icahn School of Medicine at Mount Sinai School"]
+                    "affiliation": "Department of Pathology, Fishberg Department of Neuroscience, Friedman Brain Institute, Ronald M. Loeb Center for Alzheimer’s Disease, Icahn School of Medicine at Mount Sinai School"
                 },
                 {
                     "name": "Yorghos Tripodis",
-                    "affiliations": ["Department of Biostatistics, Boston University School of Public Health"]
+                    "affiliation": "Department of Biostatistics, Boston University School of Public Health"
                 },
                 {
                     "name": "Victor E. Alvarez",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Ian Mahar",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Bertrand R. Huber",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Michael L. Alosco",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Raymond Nicks",
-                    "affiliations": ["Department of Veterans Affairs Medical Center"]
+                    "affiliation": "Department of Veterans Affairs Medical Center"
                 },
                 {
                     "name": "Bobak Abdolmohammadi",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Patrick T. Kiernan",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Laney Evers",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Sarah Svirsky",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Katharine Babcock",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Hannah M. Gardner",
-                    "affiliations": ["VA Boston Healthcare System"]
+                    "affiliation": "VA Boston Healthcare System"
                 },
                 {
                     "name": "Gaoyuan Meng",
-                    "affiliations": ["VA Boston Healthcare System"]
+                    "affiliation": "VA Boston Healthcare System"
                 },
                 {
                     "name": "Christopher J. Nowinski",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Brett M. Martin",
-                    "affiliations": ["Department of Biostatistics, Boston University School of Public Health"]
+                    "affiliation": "Department of Biostatistics, Boston University School of Public Health"
                 },
                 {
                     "name": "Brigid Dwyer",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Neil W. Kowall",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Robert C. Cantu",
-                    "affiliations": ["Department of Anatomy and Neurobiology, Boston University School of Medicine"]
+                    "affiliation": "Department of Anatomy and Neurobiology, Boston University School of Medicine"
                 },
                 {
                     "name": "Lee E. Goldstein",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Douglas I. Katz",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Robert A. Stern",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Lindsay A. Farrer",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Ann C. McKee",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Thor D. Stein",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 }
             ]
         },
@@ -336,111 +336,111 @@ class PreservationMock:
             "author": [
                 {
                     "name": "Jonathan D. Cherry",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Jesse Mez",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "John F. Crary",
-                    "affiliations": ["Department of Pathology, Fishberg Department of Neuroscience, Friedman Brain Institute, Ronald M. Loeb Center for Alzheimer’s Disease, Icahn School of Medicine at Mount Sinai School"]
+                    "affiliation": "Department of Pathology, Fishberg Department of Neuroscience, Friedman Brain Institute, Ronald M. Loeb Center for Alzheimer’s Disease, Icahn School of Medicine at Mount Sinai School"
                 },
                 {
                     "name": "Yorghos Tripodis",
-                    "affiliations": ["Department of Biostatistics, Boston University School of Public Health"]
+                    "affiliation": "Department of Biostatistics, Boston University School of Public Health"
                 },
                 {
                     "name": "Victor E. Alvarez",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Ian Mahar",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Bertrand R. Huber",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Michael L. Alosco",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Raymond Nicks",
-                    "affiliations": ["Department of Veterans Affairs Medical Center"]
+                    "affiliation": "Department of Veterans Affairs Medical Center"
                 },
                 {
                     "name": "Bobak Abdolmohammadi",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Patrick T. Kiernan",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Laney Evers",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Sarah Svirsky",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Katharine Babcock",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Hannah M. Gardner",
-                    "affiliations": ["VA Boston Healthcare System"]
+                    "affiliation": "VA Boston Healthcare System"
                 },
                 {
                     "name": "Gaoyuan Meng",
-                    "affiliations": ["VA Boston Healthcare System"]
+                    "affiliation": "VA Boston Healthcare System"
                 },
                 {
                     "name": "Christopher J. Nowinski",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Brett M. Martin",
-                    "affiliations": ["Department of Biostatistics, Boston University School of Public Health"]
+                    "affiliation": "Department of Biostatistics, Boston University School of Public Health"
                 },
                 {
                     "name": "Brigid Dwyer",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Neil W. Kowall",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Robert C. Cantu",
-                    "affiliations": ["Department of Anatomy and Neurobiology, Boston University School of Medicine"]
+                    "affiliation": "Department of Anatomy and Neurobiology, Boston University School of Medicine"
                 },
                 {
                     "name": "Lee E. Goldstein",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Douglas I. Katz",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Robert A. Stern",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Lindsay A. Farrer",
-                    "affiliations": ["Department of Neurology, Boston University School of Medicine"]
+                    "affiliation": "Department of Neurology, Boston University School of Medicine"
                 },
                 {
                     "name": "Ann C. McKee",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 },
                 {
                     "name": "Thor D. Stein",
-                    "affiliations": ["Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"]
+                    "affiliation": "Boston University Alzheimer’s Disease and CTE Center, Boston University School of Medicine"
                 }
             ]
         },

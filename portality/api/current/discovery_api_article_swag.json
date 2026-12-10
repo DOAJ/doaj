@@ -39,11 +39,8 @@
                                             "items": {
                                                 "type": "object", 
                                                 "properties": {
-                                                    "affiliations": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string"
-                                                        }
+                                                    "affiliation": {
+                                                        "type": "string"
                                                     }, 
                                                     "email": {
                                                         "type": "string"
