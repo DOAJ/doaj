@@ -9,7 +9,7 @@ from portality.bll.exceptions import AuthoriseException
 from portality.bll.services.workflow.core import Claim, Unclaim, Unassign, Fail, Assign, Reassign
 from portality.bll.services.workflow.rejected import Rejected
 from portality.bll.services.workflow.triage import AwaitingTriage, TriageAssessmentInProgress, \
-    TriageAssessmentMinimalReview, RescindMinimalReview, MinimalReview, Triaged
+    TriageAssessmentMinimalReview, RescindMinimalReview, MinimalReview, Triaged, MODULE_TRIAGE
 from portality.decorators import ssl_required, write_required, restrict_to_role
 from portality.forms.workflow.notes import StandAloneNotesProcessor
 from portality.forms.workflow.submission.processors import OriginalROFormProcessor
@@ -227,6 +227,10 @@ def triage_form(application_id):
         wfc = models.WorkflowControl.find_by_application(application_id)
     if wfc is None:
         abort(404)
+
+    if wfc.module != MODULE_TRIAGE:
+        the_lock.delete()  # delete the lock, as we don't need it any more
+        abort(403)
 
     if request.method == "GET":
         processor = TriageFormProcessor(source_application=application, source_wfc=wfc)
