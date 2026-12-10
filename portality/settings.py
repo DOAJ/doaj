@@ -10,7 +10,7 @@ from datetime import datetime
 # Application Version information
 # ~~->API:Feature~~
 
-DOAJ_VERSION = "8.8.0"
+DOAJ_VERSION = "8.7.11"
 API_VERSION = "4.0.1"
 
 ######################################

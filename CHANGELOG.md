@@ -2,10 +2,10 @@
 
 **Note, issue refs on the doajPM (project management) board aren't public.**
 
-### 8.8.0
+### 8.7.11
 Static pages update
 
-Permit multiple affiliations in article metadata
+Dry-run investigation for deferred release 'Permit multiple affiliations in article metadata'
 https://github.com/DOAJ/doajPM/issues/2959
 
 Error text when applying journal has same homepage as one indexed already
