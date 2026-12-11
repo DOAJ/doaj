@@ -29,7 +29,10 @@ RECORD = {
         "v237": [{"_": "10.1590/scielo-test"}],
         "v31": [{"_": "42"}],
         "v14": [{"_": "", "e": "e00263225"}],
-        "v10": [{"n": "Ana", "s": "Silva", "_": ""}]
+        "v10": [{"n": "Ana", "s": "Silva", "_": "", "1": "aff1 aff2", "k": "0000-0002-1385-795x"}],
+        "v70": [{"i": "aff1", "_": "University A"}, {"i": "aff2", "_": "University B"}],
+        "v85": [{"k": "Saúde", "l": "pt", "_": ""}, {"k": "Health", "l": "en", "_": ""},
+                {"k": "Ageing", "l": "en", "_": ""}, {"i": "1", "d": "nd", "_": ""}]
     }
 }
 
@@ -51,7 +54,9 @@ class TestSciELOHarvester(DoajTestCase):
         assert bj["year"] == "2026"
         assert bj["month"] == "4"
         assert bj["journal"] == {"title": "My Journal", "volume": "42", "start_page": "e00263225", "language": ["pt"]}
-        assert bj["author"] == [{"name": "Ana Silva"}]
+        assert bj["author"] == [{"name": "Ana Silva", "affiliation": "University A; University B",
+                                 "orcid_id": "https://orcid.org/0000-0002-1385-795X"}]
+        assert bj["keywords"] == ["Health", "Ageing"]
         assert bj["link"] == [{"type": "fulltext", "url": "http://www.scielo.br/a-en"}]
         assert article.get_identifier("pissn") == "1234-5678"
         assert article.get_identifier("eissn") == "9876-5432"
@@ -66,6 +71,15 @@ class TestSciELOHarvester(DoajTestCase):
         assert bj["title"] == "Título"      # original language
         assert bj["abstract"] == "Resumen"  # all there is
         assert bj["link"][0]["url"] == "http://www.scielo.br/a.pdf"
+
+    def test_05_bad_author_data_is_dropped(self):
+        record = deepcopy(RECORD)
+        record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]
+        record["article"]["v85"] = [{"k": "Saúde", "l": "pt"}]
+        article = SciELOHarvester().crosswalk(record)
+        article.is_api_valid()
+        assert article.data["bibjson"]["author"] == [{"name": "Ana Silva"}]
+        assert article.data["bibjson"]["keywords"] == ["Saúde"]
 
     @patch('portality.tasks.harvester_helpers.scielo.scielo_harvester.time.sleep')
     @patch('portality.lib.httputil.requests.get')
@@ -125,6 +139,8 @@ class TestSciELOHarvestTask(DoajTestCase):
         wait_until(lambda: len(list(self.journal.all_articles())) > 0)
         assert [a.bibjson().title for a in self.journal.all_articles()] == ["SciELO Test Article"]
         assert not mock_epmc.called
+        # SciELO has its own start date
+        assert mock_get.call_args.kwargs["params"]["from"] == "1998-01-01"
         state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
         assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
         assert state.get_last_harvest("epmc") is None

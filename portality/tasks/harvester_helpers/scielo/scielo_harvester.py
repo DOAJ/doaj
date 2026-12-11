@@ -6,6 +6,7 @@ library retries aggressively enough to overload SciELO's server.
 """
 import time
 
+from portality import regex
 from portality.api.current.client import models as doaj
 from portality.core import app
 from portality.lib import dates, httputil
@@ -126,9 +127,28 @@ class SciELOHarvester(HarvesterPlugin):
         if original_language:
             bibjson["journal"]["language"] = [original_language]
 
-        authors = [" ".join(x for x in (a.get("n"), a.get("s")) if x) for a in data.get("v10", [])]
-        authors += values(data, "v11")    # corporate authors
-        bibjson["author"] = [{"name": name} for name in authors if name]
+        affiliations = {a.get("i"): a["_"] for a in data.get("v70", []) if a.get("_")}
+        authors = []
+        for a in data.get("v10", []):
+            author = {"name": " ".join(x for x in (a.get("n"), a.get("s")) if x)}
+            # "1" is a space separated list of affiliation ids, but DOAJ has a single affiliation string
+            names = [affiliations[i] for i in a.get("1", "").split() if i in affiliations]
+            if names:
+                author["affiliation"] = "; ".join(dict.fromkeys(names))
+            # "k" is a bare ORCID iD; DOAJ rejects the whole article if it is malformed, so drop bad ones
+            orcid = "https://orcid.org/" + a.get("k", "").strip().split("/")[-1].upper()
+            if regex.ORCID_COMPILED.match(orcid):
+                author["orcid_id"] = orcid
+            authors.append(author)
+        authors += [{"name": name} for name in values(data, "v11")]    # corporate authors
+        bibjson["author"] = [a for a in authors if a["name"]]
+
+        keywords = {}
+        for k in data.get("v85", []):
+            if k.get("k"):
+                keywords.setdefault(k.get("l"), []).append(k["k"])
+        if keywords:
+            bibjson["keywords"] = preferred(keywords)
 
         fulltexts = record.get("fulltexts", {})
         url = preferred(fulltexts.get("html", {})) or preferred(fulltexts.get("pdf", {}))
