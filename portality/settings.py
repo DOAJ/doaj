@@ -1535,9 +1535,18 @@ EPMC_HTTP_BACK_OFF_FACTOR = 2
 EPMC_HTTP_MAX_BACK_OFF = 120
 EPMC_HTTP_RETRY_CODES = [429, 500, 502, 503, 504]
 
+# SciELO ArticleMeta API configuration
+# ~~-> SciELO:ExternalService~~
+SCIELO_API_URL = "https://articlemeta.scielo.org/api/v1/"
+SCIELO_COLLECTION = "scl"   # SciELO Brazil
+SCIELO_HARVESTER_THROTTLE = 1   # seconds between page requests
+SCIELO_HTTP_TIMEOUT = 120   # a page of 100 articles is ~20MB and can take over 20s
+SCIELO_INITIAL_HARVEST_DATE = "1998-01-01T00:00:00Z"   # overrides INITIAL_HARVEST_DATE for SciELO
+
 # General harvester configuration
 HARVESTERS = [
-    "portality.tasks.harvester_helpers.epmc.epmc_harvester.EPMCHarvester"
+    "portality.tasks.harvester_helpers.epmc.epmc_harvester.EPMCHarvester",
+    "portality.tasks.harvester_helpers.scielo.scielo_harvester.SciELOHarvester"
 ]
 
 INITIAL_HARVEST_DATE = "2015-12-01T00:00:00Z"
@@ -1545,6 +1554,10 @@ INITIAL_HARVEST_DATE = "2015-12-01T00:00:00Z"
 # List of account ids to harvest from.  MUST NOT be checked into the repo, put these
 # in the local.cfg instead
 HARVEST_ACCOUNTS = []
+
+# Which sources ("epmc", "scielo") to harvest for each account, e.g. {"<account id>": ["scielo"]}.
+# Accounts not listed here are harvested from EPMC only.  Like HARVEST_ACCOUNTS, set this in local.cfg
+HARVEST_ACCOUNT_SOURCES = {}
 
 # Amount of time a harvester record is allowed to be in "queued" or "processing" state before we
 # assume it's a zombie, and ignore it

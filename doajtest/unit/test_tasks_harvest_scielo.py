@@ -1,0 +1,170 @@
+from copy import deepcopy
+from unittest.mock import Mock, patch
+
+from doajtest.fixtures import AccountFixtureFactory, JournalFixtureFactory
+from doajtest.helpers import DoajTestCase, with_es
+from portality import models
+from portality.background import BackgroundApi
+from portality.core import app
+from portality.lib.thread_utils import wait_until
+from portality.tasks.harvester import HarvesterBackgroundTask
+from portality.tasks.harvester_helpers.scielo.scielo_harvester import SciELOHarvester, SciELOException
+
+# trimmed from a real ArticleMeta response, with the ISSNs of the journal fixture
+RECORD = {
+    "processing_date": "2026-11-03",
+    "publication_date": "2026-04",
+    "fulltexts": {
+        "pdf": {"en": "http://www.scielo.br/pdf/a-en.pdf"},
+        "html": {"pt": "http://www.scielo.br/a-pt", "en": "http://www.scielo.br/a-en"}
+    },
+    "title": {
+        "v100": [{"_": "My Journal"}],
+        "v435": [{"t": "PRINT", "_": "1234-5678"}, {"t": "ONLIN", "_": "9876-5432"}]
+    },
+    "article": {
+        "v40": [{"_": "pt"}],
+        "v12": [{"_": "Título", "l": "pt"}, {"_": "SciELO Test Article", "l": "en"}],
+        "v83": [{"_": "", "a": "Resumo", "l": "pt"}, {"_": "", "a": "Abstract", "l": "en"}],
+        "v237": [{"_": "10.1590/scielo-test"}],
+        "v31": [{"_": "42"}],
+        "v14": [{"_": "", "e": "e00263225"}],
+        "v10": [{"n": "Ana", "s": "Silva", "_": "", "1": "aff1 aff2", "k": "0000-0002-1385-795x"}],
+        "v70": [{"i": "aff1", "_": "University A"}, {"i": "aff2", "_": "University B"}],
+        "v85": [{"k": "Saúde", "l": "pt", "_": ""}, {"k": "Health", "l": "en", "_": ""},
+                {"k": "Ageing", "l": "en", "_": ""}, {"i": "1", "d": "nd", "_": ""}]
+    }
+}
+
+
+def response(records, total=None):
+    resp = Mock(status_code=200)
+    resp.json.return_value = {"meta": {"total": len(records) if total is None else total}, "objects": records}
+    return resp
+
+
+class TestSciELOHarvester(DoajTestCase):
+
+    def test_01_crosswalk(self):
+        article = SciELOHarvester().crosswalk(RECORD)
+        article.is_api_valid()
+        bj = article.data["bibjson"]
+        assert bj["title"] == "SciELO Test Article"
+        assert bj["abstract"] == "Abstract"
+        assert bj["year"] == "2026"
+        assert bj["month"] == "4"
+        assert bj["journal"] == {"title": "My Journal", "volume": "42", "start_page": "e00263225", "language": ["pt"]}
+        assert bj["author"] == [{"name": "Ana Silva", "affiliation": "University A; University B",
+                                 "orcid_id": "https://orcid.org/0000-0002-1385-795X"}]
+        assert bj["keywords"] == ["Health", "Ageing"]
+        assert bj["link"] == [{"type": "fulltext", "url": "http://www.scielo.br/a-en"}]
+        assert article.get_identifier("pissn") == "1234-5678"
+        assert article.get_identifier("eissn") == "9876-5432"
+        assert article.get_identifier("doi") == "10.1590/scielo-test"
+
+    def test_02_language_fallback(self):
+        record = deepcopy(RECORD)
+        record["article"]["v12"] = [{"_": "Título en español", "l": "es"}, {"_": "Título", "l": "pt"}]
+        record["article"]["v83"] = [{"a": "Resumen", "l": "es"}]
+        record["fulltexts"] = {"pdf": {"pt": "http://www.scielo.br/a.pdf"}}
+        bj = SciELOHarvester().crosswalk(record).data["bibjson"]
+        assert bj["title"] == "Título"      # original language
+        assert bj["abstract"] == "Resumen"  # all there is
+        assert bj["link"][0]["url"] == "http://www.scielo.br/a.pdf"
+
+    def test_06_html_entities_are_decoded(self):
+        record = deepcopy(RECORD)
+        record["article"]["v12"] = [{"_": "SYHDA &#8211; Hydrology", "l": "en"}]
+        record["article"]["v83"] = [{"a": "Earth&#8217;s O&amp;M", "l": "en"}]
+        record["article"]["v10"] = [{"n": "Ricardo", "s": "Dal&#8217;Agnol", "1": "aff1"}]
+        record["article"]["v70"] = [{"i": "aff1", "_": "Centro &#8220;Celso&#8221;"}]
+        record["article"]["v85"] = [{"k": "d&#8217;água", "l": "en"}]
+        bj = SciELOHarvester().crosswalk(record).data["bibjson"]
+        assert bj["title"] == "SYHDA – Hydrology"
+        assert bj["abstract"] == "Earth’s O&M"
+        assert bj["author"] == [{"name": "Ricardo Dal’Agnol", "affiliation": "Centro “Celso”"}]
+        assert bj["keywords"] == ["d’água"]
+
+    def test_05_bad_author_data_is_dropped(self):
+        record = deepcopy(RECORD)
+        record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]
+        record["article"]["v85"] = [{"k": "Saúde", "l": "pt"}]
+        article = SciELOHarvester().crosswalk(record)
+        article.is_api_valid()
+        assert article.data["bibjson"]["author"] == [{"name": "Ana Silva"}]
+        assert article.data["bibjson"]["keywords"] == ["Saúde"]
+
+    @patch('portality.tasks.harvester_helpers.scielo.scielo_harvester.time.sleep')
+    @patch('portality.lib.httputil.requests.get')
+    def test_03_paging(self, mock_get, mock_sleep):
+        later = dict(RECORD, processing_date="2026-11-04")
+        mock_get.side_effect = [response([RECORD], total=101), response([later], total=101)]
+
+        results = list(SciELOHarvester().iterate("1234-5678", "2026-11-01T00:00:00Z", "2026-11-30T00:00:00Z"))
+
+        assert [d for a, d in results] == ["2026-11-03", "2026-11-04"]
+        assert mock_get.call_count == 2
+        params = mock_get.call_args.kwargs["params"]
+        assert (params["from"], params["until"], params["offset"]) == ("2026-11-01", "2026-11-30", 100)
+        assert mock_get.call_args.kwargs["timeout"] == app.config["SCIELO_HTTP_TIMEOUT"]
+
+    @patch('portality.lib.httputil.requests.get')
+    def test_04_failures(self, mock_get):
+        mock_get.return_value = Mock(status_code=500)
+        with self.assertRaises(SciELOException):
+            list(SciELOHarvester().iterate("1234-5678", "2026-11-01"))
+        assert mock_get.call_count == 1
+
+        # out of order results would make the saved resume date skip articles
+        older = dict(RECORD, processing_date="2026-11-02")
+        mock_get.return_value = response([RECORD, older])
+        with self.assertRaises(SciELOException):
+            list(SciELOHarvester().iterate("1234-5678", "2026-11-01"))
+
+
+class TestSciELOHarvestTask(DoajTestCase):
+
+    def setUp(self):
+        super(TestSciELOHarvestTask, self).setUp()
+        self.publisher = models.Account(**AccountFixtureFactory.make_publisher_source())
+        self.journal = models.Journal(**JournalFixtureFactory.make_journal_source(True))
+        self.publisher.add_journal(self.journal.id)
+        self.publisher.save()
+        self.journal.save(blocking=True)
+        self.old = {k: app.config.get(k) for k in ("HARVEST_ACCOUNTS", "HARVEST_ACCOUNT_SOURCES")}
+
+    def tearDown(self):
+        super(TestSciELOHarvestTask, self).tearDown()
+        app.config.update(self.old)
+
+    @with_es(indices=[models.Article.__type__, models.Journal.__type__],
+             warm_mappings=[models.Article.__type__])
+    @patch('portality.tasks.harvester_helpers.epmc.client.EuropePMC.query')
+    @patch('portality.lib.httputil.requests.get')
+    def test_01_scielo_account_only_queries_scielo(self, mock_get, mock_epmc):
+        app.config['HARVEST_ACCOUNTS'] = [self.publisher.id]
+        app.config['HARVEST_ACCOUNT_SOURCES'] = {self.publisher.id: ["scielo"]}
+        mock_get.return_value = response([RECORD])
+
+        job = HarvesterBackgroundTask.prepare("testuser")
+        BackgroundApi.execute(HarvesterBackgroundTask(job))
+
+        wait_until(lambda: len(list(self.journal.all_articles())) > 0)
+        assert [a.bibjson().title for a in self.journal.all_articles()] == ["SciELO Test Article"]
+        assert not mock_epmc.called
+        # SciELO has its own start date
+        assert mock_get.call_args.kwargs["params"]["from"] == "1998-01-01"
+        state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
+        assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
+        assert state.get_last_harvest("epmc") is None
+
+    @patch('portality.tasks.harvester_helpers.workflow.HarvesterWorkflow.process_account')
+    def test_02_failed_account_does_not_stop_the_others(self, mock_process):
+        app.config['HARVEST_ACCOUNTS'] = ["broken", "fine"]
+        mock_process.side_effect = [SciELOException("down"), None]
+
+        job = HarvesterBackgroundTask.prepare("testuser")
+        BackgroundApi.execute(HarvesterBackgroundTask(job))
+
+        assert [c.args[0] for c in mock_process.call_args_list] == ["broken", "fine"]
+        assert job.status == "error"

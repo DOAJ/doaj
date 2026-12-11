@@ -85,12 +85,17 @@ class HarvesterWorkflow(object):
         try:
             # get all the plugins that we need to run
             harvesters = app.config.get("HARVESTERS", [])
+            sources = app.config.get("HARVEST_ACCOUNT_SOURCES", {}).get(account_id, ["epmc"])
             for h in harvesters:
                 p = plugin.load_class(h)(self.logger)
                 p_name = p.get_name()
+                if p_name not in sources:
+                    continue
                 lh = state.get_last_harvest(p_name)
                 if lh is None:
-                    lh = app.config.get("INITIAL_HARVEST_DATE")
+                    # a source may have its own start date, e.g. SCIELO_INITIAL_HARVEST_DATE
+                    lh = app.config.get("{x}_INITIAL_HARVEST_DATE".format(x=p_name.upper()),
+                                        app.config.get("INITIAL_HARVEST_DATE"))
                 Report.set_start_by_issn(p_name, issn, lh)
 
                 for article, lhd in p.iterate(issn, lh):
