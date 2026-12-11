@@ -31,6 +31,7 @@ We know some parts of this website may not be fully accessible:
 
 We have recently fixed:
 
+- Font-size zooming via browser settings.
 - Added alt text to the 'Skip to main content' button
 - Made sure all navbars are accessible for keyboard-only users
 - Radio buttons in the application form are now focusable
@@ -43,7 +44,7 @@ We have recently fixed:
 Fixes that are in progress after a review of the changes laid out in WCAG 2.2:
 
 - on our forms, start using 'aria-describedby' for hint/help text
-- Font-size zooming via browser settings.
+
 
 We are continuing to update this document as we find and fix accessibility issues.
 
