@@ -14,6 +14,7 @@ from portality.crosswalks.article_form import ArticleFormXWalk
 from portality.forms.fields import DOAJSelectField, TagListField
 from portality.forms.validate import OptionalIf, ThisOrThat, NoScriptTag, DifferentTo
 from portality.lib import dates
+from portality.models.v1 import bibjson
 from portality.ui.messages import Messages
 from portality.ui import templates
 
@@ -561,6 +562,27 @@ class AuthorForm(Form):
     orcid_id = StringField("ORCID iD", [validators.Optional(), validators.Regexp(regex=regex.ORCID_COMPILED, message=ORCID_ERROR)])
 
 
+class OtherIdentifierForm(Form):
+    """
+    ~~->$ OtherIdentifiers:Form~~
+    """
+    # WTForms choices are (value, label) - value is what actually gets submitted, so it
+    # must stay lower-case to match bibjson.GenericBibJSON.IDENTIFIER_TYPES / add_identifier
+    choices = [('', 'Select type')]
+    # the DOI has its own field on the form, and is not one of IDENTIFIER_TYPES
+    choices += [(i, i.upper()) for i in bibjson.GenericBibJSON.IDENTIFIER_TYPES]
+    choices += [('other', 'Other')]
+    id_types = DOAJSelectField("Type of identifier", [validators.Optional()], choices=choices, default="" )
+    type = StringField("Type", [validators.Optional(), NoScriptTag()])
+    id = StringField("ID", [validators.Optional(), NoScriptTag()])
+
+    def validate_id(self, field):
+        # WTForms inline validator: check the value against the format of the selected identifier type
+        idtype = ArticleFormXWalk.other_identifier_type(self)
+        if field.data and not regex.is_valid_article_identifier(idtype, field.data):
+            raise validators.ValidationError(Messages.ARTICLE_IDENTIFIER_FORMAT_HINTS.get(idtype, "Invalid identifier"))
+
+
 class ArticleForm(Form):
     title = StringField("Article title <em>(required)</em>", [validators.DataRequired(), NoScriptTag()])
     doi = StringField("DOI", [OptionalIf("fulltext", "You must provide the DOI or the Full-Text URL"), validators.Regexp(regex=regex.DOI_COMPILED, message=DOI_ERROR)], description="(You must provide a DOI and/or a Full-Text URL)")
@@ -584,6 +606,8 @@ class ArticleForm(Form):
     number = StringField("Issue", [validators.Optional(), NoScriptTag()])
     start = StringField("Start", [validators.Optional(), NoScriptTag()])
     end = StringField("End", [validators.Optional(), NoScriptTag()])
+    elocation = StringField("eLocation ID", [validators.Optional(), NoScriptTag()])
+    other_identifiers = FieldList(FormField(OtherIdentifierForm), min_entries=1)
 
     def __init__(self, *args, **kwargs):
         super(ArticleForm, self).__init__(*args, **kwargs)
@@ -598,7 +622,6 @@ class ArticleForm(Form):
             # not logged in, and current_user is broken
             # probably you are loading the class from the command line
             app.logger.exception(str(e))
-
 
 
 #########################################
@@ -627,6 +650,7 @@ class MetadataForm(FormContext):
     def __init__(self, source, form_data, user):
         self.user = user
         self.author_error = False
+        self.other_identifier_error = False
         super(MetadataForm, self).__init__(source=source, form_data=form_data)
 
     def _set_choices(self):
@@ -672,6 +696,51 @@ class MetadataForm(FormContext):
                 counted += 1
         return counted >= 1
 
+    def modify_other_identifiers_if_required(self, request_data):
+
+        more_ids = request_data.get("more_other_identifiers")
+        remove_id = None
+        for v in list(request.values.keys()):
+            if v.startswith("remove_other_identifiers"):
+                remove_id = v.split("-")[1]
+
+        # if the user wants more ids, add an extra entry
+        if more_ids:
+            return self.render_template(more_other_identifiers=True)
+
+        # if the user wants to remove an author, do the various back-flips required
+        if remove_id is not None:
+            return self.render_template(remove_other_identifiers=remove_id)
+
+    def _check_for_other_identifier_errors(self, **kwargs):
+
+        if "more_other_identifiers" in kwargs and kwargs["more_other_identifiers"] == True:
+            self.form.other_identifiers.append_entry()
+        if "remove_other_identifiers" in kwargs:
+            keep = []
+            while len(self.form.other_identifiers.entries) > 0:
+                entry = self.form.other_identifiers.pop_entry()
+                if entry.short_name == "other_identifiers-" + kwargs["remove_other_identifiers"]:
+                    break
+                else:
+                    keep.append(entry)
+            while len(keep) > 0:
+                self.form.other_identifiers.append_entry(keep.pop().data)
+
+    def _validate_other_identifiers(self):
+        """
+        Each identifier row must have both a type and a value (or neither), and the type must not be
+        one which has its own field on the form (DOI, ISSNs, eLocation).
+        """
+        for entry in self.form.other_identifiers.entries:
+            typ = ArticleFormXWalk.other_identifier_type(entry.form)
+            id_val = (entry.form.id.data or "").strip()
+            if bool(typ) != bool(id_val):
+                return False
+            if typ in bibjson.GenericBibJSON.NAMED_IDENTIFIERS:
+                return False
+        return True
+
     def blank_form(self):
         self.form = ArticleForm()
         self._set_choices()
@@ -689,11 +758,16 @@ class MetadataForm(FormContext):
         self.target = ArticleFormXWalk.form2obj(form=self.form)
 
     def validate(self):
+        # run every check, so all errors are shown at once; any error fails validation, so the view
+        # re-renders the submitted data rather than treating the form as done and blanking it
+        valid = self.form.validate()
         if not self._validate_authors():
             self.author_error = True
-        if not self.form.validate():
-            return False
-        return True
+            valid = False
+        if not self._validate_other_identifiers():
+            self.other_identifier_error = True
+            valid = False
+        return valid
 
     def finalise(self, duplicate_check = True):
         self.form2target()
@@ -721,9 +795,11 @@ class PublisherMetadataForm(MetadataForm):
 
     def render_template(self, **kwargs):
         self._check_for_author_errors(**kwargs)
+        self._check_for_other_identifier_errors(**kwargs)
         if "validated" in kwargs and kwargs["validated"] == True:
             self.blank_form()
-        return render_template(self.template, form=self.form, form_context=self, author_error=self.author_error)
+        return render_template(self.template, form=self.form, form_context=self, author_error=self.author_error,
+                               other_identifier_error=self.other_identifier_error)
 
 
 class AdminMetadataArticleForm(MetadataForm):
@@ -738,4 +814,6 @@ class AdminMetadataArticleForm(MetadataForm):
 
     def render_template(self, **kwargs):
         self._check_for_author_errors(**kwargs)
-        return render_template(self.template, form=self.form, form_context=self, author_error=self.author_error)
+        self._check_for_other_identifier_errors(**kwargs)
+        return render_template(self.template, form=self.form, form_context=self, author_error=self.author_error,
+                               other_identifier_error=self.other_identifier_error)

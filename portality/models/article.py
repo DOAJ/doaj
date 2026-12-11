@@ -5,7 +5,7 @@ from functools import reduce
 from copy import deepcopy
 from datetime import datetime
 
-from portality import datasets, constants
+from portality import datasets, constants, regex
 from portality.core import app
 from portality.dao import DomainObject
 from portality.lib import es_data_mapping
@@ -749,6 +749,49 @@ class ArticleBibJSON(GenericBibJSON):
     @end_page.setter
     def end_page(self, val):
         self._set_with_struct("end_page", val)
+
+    @property
+    def elocation(self):
+        return self.get_one_identifier(self.ELOCATION)
+
+    @elocation.setter
+    def elocation(self, val):
+        self.add_identifier(self.ELOCATION, val)
+
+    @property
+    def other_identifiers(self):
+        identifiers = []
+        for each_id in self.get_identifiers():
+            if not each_id['type'] in self.NAMED_IDENTIFIERS:
+                identifiers.append(each_id)
+        return identifiers
+
+    # resolver base URLs for identifier types that have a single global resolver
+    IDENTIFIER_RESOLVERS = {
+        constants.IDENT_TYPE_HANDLE: (regex.HANDLE_COMPILED, "https://hdl.handle.net/"),
+        constants.IDENT_TYPE_ARK: (regex.ARK_COMPILED, "https://n2t.net/"),
+    }
+
+    @classmethod
+    def other_identifier_label(cls, identifier):
+        """ Display name for one of other_identifiers, e.g. "Handle", or the free-text name of an "other" one """
+        idtype = identifier.get("type")
+        if idtype == cls.OTHER:
+            return identifier.get("other_name") or "Other identifier"
+        return "Handle" if idtype == constants.IDENT_TYPE_HANDLE else idtype.upper()
+
+    @classmethod
+    def other_identifier_url(cls, identifier):
+        """ A URL to resolve one of other_identifiers, or None if it can't be linked """
+        value = (identifier.get("id") or "").strip()
+        if regex.HTTP_URL_COMPILED.match(value):
+            return value
+        resolver = cls.IDENTIFIER_RESOLVERS.get(identifier.get("type"))
+        if resolver is not None:
+            match = resolver[0].match(value)
+            if match is not None:
+                return resolver[1] + match.group("id")
+        return None
 
     @property
     def abstract(self):

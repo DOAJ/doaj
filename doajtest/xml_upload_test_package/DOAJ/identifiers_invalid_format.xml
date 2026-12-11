@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<records>
+
+    <record>
+        <language>eng</language>
+        <publisher>Testdrive Publisher</publisher>
+
+        <journalTitle>Article Identifiers</journalTitle>
+        <issn>1111-1111</issn>
+        <eissn>2222-2222</eissn>
+
+        <publicationDate>2024-05-01</publicationDate>
+        <volume>3</volume>
+        <issue>2</issue>
+        <startPage>10</startPage>
+        <endPage>20</endPage>
+
+        <doi>10.1234/td-ids-doaj-bad-format</doi>
+        <identifiers>
+            <identifier type="handle">not-a-handle</identifier>
+        </identifiers>
+        <documentType>article</documentType>
+        <title language="eng">Identifiers with a malformed handle</title>
+        <authors>
+            <author>
+                <name>AN Author</name>
+            </author>
+        </authors>
+        <fullTextUrl>https://example.com/testdrive/10.1234/td-ids-doaj-bad-format</fullTextUrl>
+        <keywords>
+            <keyword>Identifiers</keyword>
+        </keywords>
+    </record>
+
+</records>

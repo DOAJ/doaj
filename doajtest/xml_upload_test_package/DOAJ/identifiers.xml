@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<records>
+
+    <record>
+        <language>eng</language>
+        <publisher>Testdrive Publisher</publisher>
+
+        <journalTitle>Article Identifiers</journalTitle>
+        <issn>1111-1111</issn>
+        <eissn>2222-2222</eissn>
+
+        <publicationDate>2024-05-01</publicationDate>
+        <volume>3</volume>
+        <issue>2</issue>
+        <startPage>10</startPage>
+        <endPage>20</endPage>
+        <eLocationId>e2024</eLocationId>
+        <doi>10.1234/td-ids-doaj-xml</doi>
+        <identifiers>
+            <identifier type="handle">20.500.12345/doaj-xml-1</identifier>
+            <identifier type="handle">https://hdl.handle.net/20.500.12345/doaj-xml-2</identifier>
+            <identifier type="ark">ark:/12345/doajxml</identifier>
+            <identifier type="urn">urn:nbn:de:1234-doajxml</identifier>
+            <identifier type="dor">20.1001.1.12345678.2024.3.2.1.1</identifier>
+            <identifier type="purl">https://purl.org/doaj/testdrive/doaj-xml</identifier>
+            <identifier type="other" name="Local ID">LOCAL-DOAJ-XML-1</identifier>
+            <identifier type="other">UNNAMED-DOAJ-XML-1</identifier>
+        </identifiers>
+        <documentType>article</documentType>
+        <title language="eng">Identifiers uploaded from DOAJ XML</title>
+        <authors>
+            <author>
+                <name>AN Author</name>
+            </author>
+        </authors>
+        <fullTextUrl>https://example.com/testdrive/10.1234/td-ids-doaj-xml</fullTextUrl>
+        <keywords>
+            <keyword>Identifiers</keyword>
+        </keywords>
+    </record>
+
+</records>
