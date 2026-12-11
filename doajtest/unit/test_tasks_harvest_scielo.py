@@ -72,6 +72,19 @@ class TestSciELOHarvester(DoajTestCase):
         assert bj["abstract"] == "Resumen"  # all there is
         assert bj["link"][0]["url"] == "http://www.scielo.br/a.pdf"
 
+    def test_06_html_entities_are_decoded(self):
+        record = deepcopy(RECORD)
+        record["article"]["v12"] = [{"_": "SYHDA &#8211; Hydrology", "l": "en"}]
+        record["article"]["v83"] = [{"a": "Earth&#8217;s O&amp;M", "l": "en"}]
+        record["article"]["v10"] = [{"n": "Ricardo", "s": "Dal&#8217;Agnol", "1": "aff1"}]
+        record["article"]["v70"] = [{"i": "aff1", "_": "Centro &#8220;Celso&#8221;"}]
+        record["article"]["v85"] = [{"k": "d&#8217;água", "l": "en"}]
+        bj = SciELOHarvester().crosswalk(record).data["bibjson"]
+        assert bj["title"] == "SYHDA – Hydrology"
+        assert bj["abstract"] == "Earth’s O&M"
+        assert bj["author"] == [{"name": "Ricardo Dal’Agnol", "affiliation": "Centro “Celso”"}]
+        assert bj["keywords"] == ["d’água"]
+
     def test_05_bad_author_data_is_dropped(self):
         record = deepcopy(RECORD)
         record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]

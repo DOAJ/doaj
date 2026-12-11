@@ -4,6 +4,7 @@
 Harvests from the SciELO ArticleMeta REST API.  We call it directly, because the `articlemeta` client
 library retries aggressively enough to overload SciELO's server.
 """
+import html
 import time
 
 from portality import regex
@@ -18,6 +19,17 @@ PAGE_SIZE = 100     # the maximum the API will return
 
 class SciELOException(Exception):
     pass
+
+
+def _unescape(value):
+    """ Decode the HTML entities (e.g. &#8211;) that SciELO leaves in its text fields """
+    if isinstance(value, str):
+        return html.unescape(value)
+    if isinstance(value, list):
+        return [_unescape(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _unescape(v) for k, v in value.items()}
+    return value
 
 
 class SciELOHarvester(HarvesterPlugin):
@@ -72,7 +84,7 @@ class SciELOHarvester(HarvesterPlugin):
 
     def crosswalk(self, record):
         """ Convert a raw ArticleMeta record (ISIS field tags) to a DOAJ API article """
-        data = record.get("article", {})
+        data = _unescape(record.get("article", {}))
         journal = record.get("title", {})
 
         def values(source, tag, key="_"):
