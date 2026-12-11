@@ -5,6 +5,7 @@ from doajtest.fixtures import AccountFixtureFactory, JournalFixtureFactory
 from doajtest.helpers import DoajTestCase, with_es
 from portality import models
 from portality.background import BackgroundApi
+from portality.bll.services.article import ArticleService
 from portality.core import app
 from portality.lib.thread_utils import wait_until
 from portality.tasks.harvester import HarvesterBackgroundTask
@@ -85,6 +86,27 @@ class TestSciELOHarvester(DoajTestCase):
         assert bj["author"] == [{"name": "Ricardo Dal’Agnol", "affiliation": "Centro “Celso”"}]
         assert bj["keywords"] == ["d’água"]
 
+    def test_07_doi_prefix_is_stripped(self):
+        record = deepcopy(RECORD)
+        record["article"]["v237"] = [{"_": "DOI: 10.4322/actalb.02203004"}]
+        article = SciELOHarvester().crosswalk(record)
+        article.is_api_valid()
+        assert article.get_identifier("doi") == "10.4322/actalb.02203004"
+
+    def test_08_html_tags_are_removed(self):
+        record = deepcopy(RECORD)
+        record["article"]["v12"] = [{"_": 'E. coli <FONT FACE=Symbol>a</FONT>-hemolysin <i>in vitro</i>', "l": "en"}]
+        record["article"]["v83"] = [{"a": '0.2 <FONT FACE="Symbol">m</font>m, <font face=symbol><i>b</i></font>,<br>'
+                                          '<a HREF="mailto:a@b.c">mail</a> H<sub>2</sub>O', "l": "en"}]
+        bj = SciELOHarvester().crosswalk(record).data["bibjson"]
+        assert bj["title"] == "E. coli α-hemolysin in vitro"
+        assert bj["abstract"] == "0.2 μm, β, mail H2O"
+
+        # things that look a bit like tags, but are the author's text
+        for text in ("p < 0.05 and q > 1", "if a<b and c>d", "O&M", "10<x<20", "the <b> allele".replace("<b>", "&lt;b&gt;")):
+            record["article"]["v12"] = [{"_": text, "l": "en"}]
+            assert SciELOHarvester().crosswalk(record).data["bibjson"]["title"] == text.replace("&lt;", "<").replace("&gt;", ">")
+
     def test_05_bad_author_data_is_dropped(self):
         record = deepcopy(RECORD)
         record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]
@@ -157,6 +179,35 @@ class TestSciELOHarvestTask(DoajTestCase):
         state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
         assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
         assert state.get_last_harvest("epmc") is None
+
+    @patch('portality.lib.httputil.requests.get')
+    def test_03_only_issns_doaj_has_are_sent(self, mock_get):
+        mock_get.return_value = response([RECORD])
+
+        def sent(pissn, eissn, queried):
+            bj = self.journal.bibjson()
+            del bj.pissn, bj.eissn
+            if pissn:
+                bj.pissn = pissn
+            if eissn:
+                bj.eissn = eissn
+            self.journal.save(blocking=True)
+            article = next(SciELOHarvester().iterate(queried, "2026-11-01"))[0]
+            ids = {i["type"]: i["id"] for i in article.data["bibjson"]["identifier"] if i["type"] != "doi"}
+            # the check DOAJ makes on upload
+            identifiers = {"identifier": article.data["bibjson"]["identifier"]}
+            ArticleService.match_journal_with_validation(models.ArticleBibJSON(identifiers))
+            return ids
+
+        # RECORD has print 1234-5678 and online 9876-5432
+        assert sent("1234-5678", "9876-5432", "1234-5678") == {"pissn": "1234-5678", "eissn": "9876-5432"}
+        assert sent("1234-5678", None, "1234-5678") == {"pissn": "1234-5678"}
+        assert sent(None, "9876-5432", "9876-5432") == {"eissn": "9876-5432"}
+        assert sent("1234-5678", "1111-2222", "1234-5678") == {"pissn": "1234-5678"}
+        # DOAJ has it as the other type
+        assert sent(None, "1234-5678", "1234-5678") == {"eissn": "1234-5678"}
+        # SciELO doesn't mention DOAJ's ISSN at all: use the one we asked for
+        assert sent("1111-2222", None, "1111-2222") == {"pissn": "1111-2222"}
 
     @patch('portality.tasks.harvester_helpers.workflow.HarvesterWorkflow.process_account')
     def test_02_failed_account_does_not_stop_the_others(self, mock_process):

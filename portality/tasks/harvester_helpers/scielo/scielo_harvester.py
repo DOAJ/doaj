@@ -5,9 +5,10 @@ Harvests from the SciELO ArticleMeta REST API.  We call it directly, because the
 library retries aggressively enough to overload SciELO's server.
 """
 import html
+import re
 import time
 
-from portality import regex
+from portality import models, regex
 from portality.api.current.client import models as doaj
 from portality.core import app
 from portality.lib import dates, httputil
@@ -21,15 +22,44 @@ class SciELOException(Exception):
     pass
 
 
-def _unescape(value):
-    """ Decode the HTML entities (e.g. &#8211;) that SciELO leaves in its text fields """
+# Only known tags with well-formed attributes, so that text such as "a<b and c>d" survives
+TAG = re.compile(r"""</?(?:a|b|br|div|em|font|i|p|small|span|strong|sub|sup|u)
+                     (?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))*\s*/?>""", re.I | re.X)
+SYMBOL_FONT = re.compile(r"""<font\s+face\s*=\s*["']?symbol["']?\s*>(.*?)</font>""", re.I | re.S)
+# what each letter looks like in the Symbol font
+GREEK = str.maketrans("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                      "αβχδεφγηιϕκλμνοπθρστυϖωξψζΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ")
+
+
+def _clean_text(text):
+    """ SciELO leaves HTML tags and entities (e.g. &#8211;) in its text fields """
+    text = re.sub(r"<(?:br|/p)\s*/?>", " ", text, flags=re.I)
+    # other tags go first, as they may be nested inside a Symbol font tag
+    text = TAG.sub(lambda m: m[0] if "font" in m[0].lower() else "", text)
+    text = SYMBOL_FONT.sub(lambda m: m[1].translate(GREEK), text)
+    # entities last, so that an escaped "&lt;b&gt;" stays as text
+    return html.unescape(TAG.sub("", text))
+
+
+def _clean(value):
     if isinstance(value, str):
-        return html.unescape(value)
+        return _clean_text(value)
     if isinstance(value, list):
-        return [_unescape(v) for v in value]
+        return [_clean(v) for v in value]
     if isinstance(value, dict):
-        return {k: _unescape(v) for k, v in value.items()}
+        return {k: _clean(v) for k, v in value.items()}
     return value
+
+
+def _match_issns(article, journal, queried):
+    """ DOAJ rejects an article unless each of its ISSNs is on the journal, as the same type """
+    identifiers = article.data["bibjson"]["identifier"]
+    sent = {i["id"].upper() for i in identifiers if i["type"] in ("pissn", "eissn")}
+    on_journal = [(t, i) for t, i in (("pissn", journal.pissn), ("eissn", journal.eissn)) if i]
+    matched = [(t, i) for t, i in on_journal if i.upper() in sent] \
+        or [(t, i) for t, i in on_journal if i.upper() == queried.upper()]
+    article.data["bibjson"]["identifier"] = [{"type": t, "id": i} for t, i in matched] \
+        + [i for i in identifiers if i["type"] not in ("pissn", "eissn")]
 
 
 class SciELOHarvester(HarvesterPlugin):
@@ -53,6 +83,8 @@ class SciELOHarvester(HarvesterPlugin):
             "offset": 0
         }
 
+        journals = models.Journal.find_by_issn(issn, in_doaj=True)
+
         previous = ""
         while True:
             page = self._query(params)
@@ -63,7 +95,10 @@ class SciELOHarvester(HarvesterPlugin):
                 if processed < previous:
                     raise SciELOException("SciELO results for ISSN {x} are not in processing date order".format(x=issn))
                 previous = processed
-                yield self.crosswalk(record), processed
+                article = self.crosswalk(record)
+                if len(journals) == 1:      # otherwise leave it for DOAJ's validation to reject
+                    _match_issns(article, journals[0].bibjson(), issn)
+                yield article, processed
 
             params["offset"] += PAGE_SIZE
             if params["offset"] >= page["meta"]["total"] or not page["objects"]:
@@ -84,7 +119,7 @@ class SciELOHarvester(HarvesterPlugin):
 
     def crosswalk(self, record):
         """ Convert a raw ArticleMeta record (ISIS field tags) to a DOAJ API article """
-        data = _unescape(record.get("article", {}))
+        data = _clean(record.get("article", {}))
         journal = record.get("title", {})
 
         def values(source, tag, key="_"):
@@ -119,6 +154,7 @@ class SciELOHarvester(HarvesterPlugin):
                 bibjson["identifier"].append({"type": doaj_type, "id": issns[scielo_type]})
         doi = first(data, "v237") or record.get("doi")
         if doi:
+            doi = re.sub(r"^\s*doi:\s*", "", doi, flags=re.I)
             bibjson["identifier"].append({"type": "doi", "id": doi})
 
         # publication_date is YYYY, YYYY-MM or YYYY-MM-DD
