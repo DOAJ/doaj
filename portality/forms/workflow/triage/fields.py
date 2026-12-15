@@ -1701,7 +1701,7 @@ class WebsiteURL(ComplianceCheckField):
                 "lookup": lambda application, wfc: (
                             "Yes" if application.bibjson().author_retains_copyright else "No"
                         ),
-                        "data-value": "author_retains_rights",
+                "data-value": "author_retains_rights",
             },
             {
                 "type": "url",
@@ -1717,12 +1717,12 @@ class WebsiteURL(ComplianceCheckField):
             {
                 "type": "url",
                 "label": S.application_info.oa_license_www,
-                "lookup": lambda application, wfc: application.bibjson().article_license_display_example_url,
+                "lookup": lambda application, wfc: application.bibjson().license_terms_url,
                 "data-value": "license_url"
             },
             {
                 "label": S.application_info.review_process,
-                "lookup": lambda application, wfc: application.bibjson().editorial_review_process
+                "lookup": lambda application, wfc: ", ".join(application.bibjson().editorial_review_process)
             },
             {
                 "type": "url",
@@ -1759,10 +1759,9 @@ class WebsiteURL(ComplianceCheckField):
 
 
 class WebsiteURLNote(NoteField):
-    class NC(NoteCapability):
+    class NC(GeneralNoteCapability):
         error_messages = {
             # IsConditionallyRequired: T.website_url.validation.note.is_conditionally_required
-            IsConditionallyRequired: "dummy"
         }
 
     name = "website_url_note"
@@ -1782,9 +1781,7 @@ class WebsiteURLGroup(Structure):
     answer = WebsiteURL(OPTIONAL, SINGLE)
     note = WebsiteURLNote(OPTIONAL, SINGLE)
 
-    validators_ = [
-        RequiredIf(note, answer, T.website_url.note_required_answers)
-    ]
+    validators_ = []
 
 
 ###########################################################
