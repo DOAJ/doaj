@@ -158,6 +158,30 @@ class TestSciELOHarvester(DoajTestCase):
         assert mock_get.call_args.kwargs["timeout"] == app.config["SCIELO_HTTP_TIMEOUT"]
 
     @patch('portality.lib.httputil.requests.get')
+    def test_11_collection_setting(self, mock_get):
+        def record(collection, doi):
+            r = deepcopy(RECORD)
+            r["collection"] = collection
+            r["article"]["v237"] = [{"_": doi}]
+            return r
+
+        mock_get.return_value = response([record("scl", "10.1/a"), record("spa", "10.1/b"), record("mex", "10.1/c")])
+
+        def run(setting):
+            old = app.config["SCIELO_COLLECTION"]
+            app.config["SCIELO_COLLECTION"] = setting
+            try:
+                n = len(list(SciELOHarvester().iterate("1234-5678", "2026-11-01")))
+            finally:
+                app.config["SCIELO_COLLECTION"] = old
+            return n, mock_get.call_args.kwargs["params"]["collection"]
+
+        assert run(None) == (3, None)
+        assert run("scl") == (1, "scl")     # a single collection is also sent to the API
+        assert run(["scl"]) == (1, "scl")
+        assert run(["scl", "spa"]) == (2, None)     # several are only filtered here
+
+    @patch('portality.lib.httputil.requests.get')
     def test_04_failures(self, mock_get):
         mock_get.return_value = Mock(status_code=500)
         with self.assertRaises(SciELOException):

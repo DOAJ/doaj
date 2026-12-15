@@ -73,8 +73,12 @@ class SciELOHarvester(HarvesterPlugin):
 
     def iterate(self, issn, since, to=None):
         # SciELO's from/until are inclusive days, and filter on the date the record was last processed
+        collections = app.config.get("SCIELO_COLLECTION")
+        if isinstance(collections, str):
+            collections = [collections]
         params = {
-            "collection": app.config.get("SCIELO_COLLECTION"),
+            # the API takes one collection at most, so for several we ask for all and filter below
+            "collection": collections[0] if collections and len(collections) == 1 else None,
             "issn": issn,
             "from": dates.reformat(since, out_format=dates.FMT_DATE_STD),
             "until": dates.reformat(to or dates.now_str(), out_format=dates.FMT_DATE_STD),
@@ -89,6 +93,8 @@ class SciELOHarvester(HarvesterPlugin):
         while True:
             page = self._query(params)
             for record in page["objects"]:
+                if collections and record.get("collection") not in collections:
+                    continue
                 article = self.crosswalk(record)
                 doi = (article.get_identifier("doi") or "").lower()
                 if doi in seen:
