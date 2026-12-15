@@ -158,12 +158,11 @@ class SciELOHarvester(HarvesterPlugin):
         if len(date_parts) > 1 and int(date_parts[1]):
             bibjson["month"] = str(int(date_parts[1]))
 
-        pages = (data.get("v14") or [{}])[0]
         for field, value in (("title", first(journal, "v100")),
                              ("volume", first(data, "v31")),
                              ("number", first(data, "v32")),
-                             ("start_page", pages.get("f") or pages.get("e")),    # e is the elocation id
-                             ("end_page", pages.get("l"))):
+                             ("start_page", first(data, "v14", "f") or first(data, "v14", "e")),    # e is the elocation id
+                             ("end_page", first(data, "v14", "l"))):
             if value:
                 bibjson["journal"][field] = value
         if original_language:

@@ -107,6 +107,11 @@ class TestSciELOHarvester(DoajTestCase):
             record["article"]["v12"] = [{"_": text, "l": "en"}]
             assert SciELOHarvester().crosswalk(record).data["bibjson"]["title"] == text.replace("&lt;", "<").replace("&gt;", ">")
 
+    def test_09_pages_split_across_entries(self):
+        record = dict(RECORD, article=dict(RECORD["article"], v14=[{"f": "10"}, {"l": "12"}]))
+        journal = SciELOHarvester().crosswalk(record).data["bibjson"]["journal"]
+        assert (journal["start_page"], journal["end_page"]) == ("10", "12")
+
     def test_05_bad_author_data_is_dropped(self):
         record = deepcopy(RECORD)
         record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]
