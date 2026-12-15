@@ -1538,7 +1538,8 @@ EPMC_HTTP_RETRY_CODES = [429, 500, 502, 503, 504]
 # SciELO ArticleMeta API configuration
 # ~~-> SciELO:ExternalService~~
 SCIELO_API_URL = "https://articlemeta.scielo.org/api/v1/"
-SCIELO_COLLECTION = "scl"   # SciELO Brazil
+# SciELO collection to harvest, e.g. "scl" for SciELO Brazil.  None means every collection that lists the ISSN
+SCIELO_COLLECTION = None
 SCIELO_HARVESTER_THROTTLE = 1   # seconds between page requests
 SCIELO_HTTP_TIMEOUT = 120   # a page of 100 articles is ~20MB and can take over 20s
 SCIELO_INITIAL_HARVEST_DATE = "1998-01-01T00:00:00Z"   # overrides INITIAL_HARVEST_DATE for SciELO

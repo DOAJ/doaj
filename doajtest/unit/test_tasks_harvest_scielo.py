@@ -249,6 +249,30 @@ class TestSciELOHarvestTask(DoajTestCase):
         # SciELO doesn't mention DOAJ's ISSN at all: use the one we asked for
         assert sent("1111-2222", None, "1111-2222") == {"pissn": "1111-2222"}
 
+    @with_es(indices=[models.Article.__type__, models.Journal.__type__],
+             warm_mappings=[models.Article.__type__])
+    @patch('portality.tasks.harvester_helpers.epmc.client.EuropePMC.query')
+    @patch('portality.lib.httputil.requests.get')
+    def test_05_article_in_two_collections_is_saved_once(self, mock_get, mock_epmc):
+        app.config['HARVEST_ACCOUNTS'] = [self.publisher.id]
+        app.config['HARVEST_ACCOUNT_SOURCES'] = {self.publisher.id: ["scielo"]}
+        scl = dict(RECORD, code="S1234-56782026000100001", collection="scl")
+        spa = dict(scl, collection="spa", processing_date="2026-11-10")
+
+        # the same article listed twice in one run is only produced once
+        mock_get.return_value = response([scl, spa])
+        assert len(list(SciELOHarvester().iterate("1234-5678", "2026-11-01"))) == 1
+        # no collection is sent unless one is configured
+        assert mock_get.call_args.kwargs["params"]["collection"] is None
+
+        # and a copy turning up in a later run does not create a second article
+        for record in (scl, spa):
+            mock_get.return_value = response([record])
+            job = HarvesterBackgroundTask.prepare("testuser")
+            BackgroundApi.execute(HarvesterBackgroundTask(job))
+            wait_until(lambda: len(list(self.journal.all_articles())) > 0)
+        assert len(list(self.journal.all_articles())) == 1
+
     @patch('portality.tasks.harvester_helpers.workflow.HarvesterWorkflow.process_account')
     def test_02_failed_account_does_not_stop_the_others(self, mock_process):
         app.config['HARVEST_ACCOUNTS'] = ["broken", "fine"]
