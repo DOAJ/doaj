@@ -1,4 +1,5 @@
 import re
+from markupsafe import Markup
 from flask_login import current_user
 from wtforms import validators
 from wtforms.compat import string_types
@@ -307,7 +308,8 @@ class JournalURLInPublicDOAJ(object):
     """
     def __init__(self, message=None):
         if not message:
-            message = "This Journal URL already appears in the public DOAJ database"
+            # Markup so the mailto link renders as HTML in the form's error list rather than being escaped
+            message = Markup('This Journal URL already appears in the public DOAJ database. If this is a new version of the same journal, please contact the DOAJ Helpdesk: <a href="mailto:helpdesk@doaj.org">helpdesk@doaj.org</a>')
         self.message = message
 
     def __call__(self, form, field):

@@ -11,7 +11,7 @@ import json
 import time
 import typing
 from collections import Counter
-from typing import Dict, Type, List
+from typing import Dict, Type, List, Optional, Tuple
 
 from portality import constants
 from portality.bll import DOAJ
@@ -90,6 +90,7 @@ def handle_requeue(job: 'BackgroundJob'):
         return
 
     job.queue()
+    job.outcome_status = constants.BgjobOutcomeStatus.Pending
     handler.submit(job)
 
 
@@ -364,13 +365,13 @@ def rm_redundant():
     client.close()
 
 
-def find_huey_bgjob_delta(huey_rows: List['HueyJobData'] = None,
-                          bgjobs: List['BackgroundJob'] = None
-                          ) -> (List['HueyJobData'], List['BackgroundJob']):
+def find_huey_bgjob_delta(huey_rows: Optional[List['HueyJobData']] = None,
+                          bgjobs: Optional[List['BackgroundJob']] = None
+                          ) -> Tuple[List['HueyJobData'], List['BackgroundJob']]:
     huey_rows: List['HueyJobData'] = (list(DOAJ.hueyJobService().find_queued_huey_jobs())
                                       if huey_rows is None else list(huey_rows))
-    bgjobs: List[BackgroundJob] = (find_bgjobs_by_status(BGJOB_STATUS_QUEUED)
-                                   if bgjobs is None else list(bgjobs))
+    bgjobs: List['BackgroundJob'] = (find_bgjobs_by_status(BGJOB_STATUS_QUEUED)
+                                     if bgjobs is None else list(bgjobs))
 
     huey_ids = {i.bgjob_id for i in huey_rows}
     db_ids = {j.id for j in bgjobs}
