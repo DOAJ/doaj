@@ -14,6 +14,14 @@ doaj.workflow.notes.config = {
     initialised: false
 };
 
+doaj.workflow.notes.REMOVE_SVG =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"
+         aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>`;
+
 doaj.workflow.notes.getForm = function () {
     return jQuery(doaj.workflow.notes.config.formSelector);
 };
@@ -165,31 +173,112 @@ doaj.workflow.notes.setFieldValue = function ($fieldset, suffix, value) {
     }
 };
 
-doaj.workflow.notes.setDisplayValue = function ($fieldset, title, value) {
-    $fieldset.append(`<div><strong>${title}</strong>\n${value}</div>`)
+doaj.workflow.notes.ensureButtonsContainer = function ($fieldset) {
+    var $container = $fieldset.find(".note-buttons-container").first();
+    if ($container.length === 0) {
+        $container = jQuery('<div class="note-buttons-container"></div>');
+        $fieldset.append($container);
+    }
+
+    $fieldset.find("button").not($container.find("button")).appendTo($container);
+    return $container;
+};
+
+doaj.workflow.notes.metadataSuffixByKey = {
+    created: "note_created",
+    last_updated: "note_last_updated",
+    author: "note_author"
+};
+
+doaj.workflow.notes.placeDisplayElement = function ($fieldset, $element, prepend) {
+    if (prepend) {
+        $fieldset.prepend($element);
+    } else {
+        var $buttonsContainer = $fieldset.find(".note-buttons-container").first();
+        if ($buttonsContainer.length > 0) {
+            $element.insertBefore($buttonsContainer);
+        } else {
+            $fieldset.append($element);
+        }
+    }
+};
+
+doaj.workflow.notes.setDisplayValue = function ($fieldset, key, title, value, options) {
+    var opts = options || {};
+    var suffix = doaj.workflow.notes.metadataSuffixByKey[key] || key;
+
+    if (opts.asInput) {
+        var $inputField = doaj.workflow.notes.getFieldBySuffix($fieldset, suffix).first();
+
+        if ($inputField.length > 0) {
+            $inputField.val(value || "").prop("disabled", true);
+            return;
+        }
+
+        var rowClass = "js-note-display-" + key;
+        var $rows = $fieldset.find("." + rowClass);
+        if ($rows.length > 1) {
+            $rows.slice(1).remove();
+        }
+
+        var $row = $rows.first();
+        if ($row.length === 0) {
+            $row = jQuery('<div class="' + rowClass + '"></div>');
+            var inputId = suffix + "_" + new Date().getTime() + "_" + Math.floor(Math.random() * 1000);
+            jQuery('<label class="sr-only"></label>').attr("for", inputId).text(title).appendTo($row);
+            jQuery('<input type="text" disabled="disabled">').attr({id: inputId, name: suffix}).appendTo($row);
+        }
+
+        doaj.workflow.notes.placeDisplayElement($fieldset, $row, !!opts.prepend);
+        $row.find("label").first().text(title);
+        $row.find("input").first().val(value || "").prop("disabled", true);
+    } else {
+        var displayClass = "js-note-display-" + key;
+        var $rowsDisplay = $fieldset.find("." + displayClass);
+        if ($rowsDisplay.length > 1) {
+            $rowsDisplay.slice(1).remove();
+        }
+
+        var $displayRow = $rowsDisplay.first();
+        if ($displayRow.length === 0) {
+            $displayRow = jQuery('<div class="' + displayClass + '"><strong></strong><span></span></div>');
+        }
+
+        doaj.workflow.notes.placeDisplayElement($fieldset, $displayRow, !!opts.prepend);
+        $displayRow.find("strong").first().text(title);
+        $displayRow.find("span").first().text(" " + (value || ""));
+    }
 };
 
 doaj.workflow.notes.addButton = function ($fieldset, action, text) {
-    var $button = jQuery('<button type="button" class="btn btn-primary"></button>').attr("data-note-action", action).text(text);
-    $fieldset.append($button);
+    var $buttonsContainer = doaj.workflow.notes.ensureButtonsContainer($fieldset);
+    var selector = '[data-note-action="' + action + '"]';
+    var $existing = $buttonsContainer.find(selector);
+
+    if ($existing.length > 1) {
+        $existing.slice(1).remove();
+    }
+
+    var $button = $existing.first();
+    if ($button.length === 0) {
+        $button = jQuery('<button type="button" class="btn btn-primary"></button>').attr("data-note-action", action);
+        $buttonsContainer.append($button);
+    }
+
+    $button.html(text);
 };
 
 doaj.workflow.notes.applyNoteToFieldset = function ($fieldset, note) {
+    doaj.workflow.notes.ensureButtonsContainer($fieldset);
     doaj.workflow.notes.ensureNoteIdField($fieldset).val(note.id);
     doaj.workflow.notes.getNoteTextField($fieldset).val(note.text);
-    doaj.workflow.notes.setDisplayValue($fieldset, "Created", note.created);
-    doaj.workflow.notes.setDisplayValue($fieldset, "Last Updated", note.lastUpdated);
-    doaj.workflow.notes.setDisplayValue($fieldset, "Author", note.author);
+    doaj.workflow.notes.setDisplayValue($fieldset, "author", "Author", note.author, {prepend: true, asInput: true});
+    doaj.workflow.notes.setDisplayValue($fieldset, "created", "Created", note.created, {prepend: true, asInput: true});
     doaj.workflow.notes.addButton($fieldset, "update", "Update");
-    doaj.workflow.notes.addButton($fieldset, "remove", "Remove");
-    //doaj.workflow.notes.setFieldValue($fieldset, "note_created", note.created);
-    //doaj.workflow.notes.setFieldValue($fieldset, "note_last_updated", note.lastUpdated);
-    //doaj.workflow.notes.setFieldValue($fieldset, "note_author", note.author);
+    doaj.workflow.notes.addButton($fieldset, "remove", doaj.workflow.notes.REMOVE_SVG + " Remove");
+    $fieldset.find('[data-note-action="update"], [data-note-action="remove"]').attr("type", "button");
 
     $fieldset.attr("data-note-role", "existing");
-
-    //$fieldset.find('[data-note-action="save"]').attr("data-note-action", "update").attr("type", "submit").text("Update");
-    //$fieldset.find('[data-note-action="cancel"]').attr("data-note-action", "remove").attr("type", "button").text("Remove");
     $fieldset.find('[data-note-action="cancel"]').remove();
     $fieldset.find('[data-note-action="save"]').remove();
 };
@@ -350,20 +439,23 @@ doaj.workflow.notes.handleCancel = function (event) {
 doaj.workflow.notes.init = function (config) {
     doaj.workflow.notes.config = jQuery.extend({}, doaj.workflow.notes.config, config || {});
     var $form = doaj.workflow.notes.getForm();
+    var eventNamespace = ".doajWorkflowNotes";
 
-    if ($form.length === 0 || doaj.workflow.notes.config.initialised) {
+    if ($form.length === 0) {
         return;
     }
 
-    $form.on("submit", function (event) {
+    $form.off(eventNamespace);
+
+    $form.on("submit" + eventNamespace, function (event) {
         event.preventDefault();
     });
 
-    $form.on("click", '[data-note-action="add"]', doaj.workflow.notes.handleAdd);
-    $form.on("click", '[data-note-action="save"]', doaj.workflow.notes.handleSave);
-    $form.on("click", '[data-note-action="update"]', doaj.workflow.notes.handleUpdate);
-    $form.on("click", '[data-note-action="remove"]', doaj.workflow.notes.handleRemove);
-    $form.on("click", '[data-note-action="cancel"]', doaj.workflow.notes.handleCancel);
+    $form.on("click" + eventNamespace, '[data-note-action="add"]', doaj.workflow.notes.handleAdd);
+    $form.on("click" + eventNamespace, '[data-note-action="save"]', doaj.workflow.notes.handleSave);
+    $form.on("click" + eventNamespace, '[data-note-action="update"]', doaj.workflow.notes.handleUpdate);
+    $form.on("click" + eventNamespace, '[data-note-action="remove"]', doaj.workflow.notes.handleRemove);
+    $form.on("click" + eventNamespace, '[data-note-action="cancel"]', doaj.workflow.notes.handleCancel);
 
     doaj.workflow.notes.config.initialised = true;
 };

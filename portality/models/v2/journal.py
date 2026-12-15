@@ -331,13 +331,22 @@ class JournalLikeObject(SeamlessMixin, DomainObject):
         note_obj.resource_id = self.id
 
         match_id = None
+        created_date = None
         for existing in self.notes:
-            note_match = existing.get("note") == note_obj.note
-            author_match = existing.get("author_id") == note_obj.author_id
-            date_match = existing.get("date") == date
-            if note_match and author_match and date_match:
-                match_id = existing.get("id")
+            # if we've been given the id, look for a note with that ID
+            if id is not None and existing.get("id") == id:
+                match_id = id
+                created_date = existing.get("date")
                 break
+
+        if match_id is None:
+            for existing in self.notes:
+                note_match = existing.get("note") == note_obj.note
+                author_match = existing.get("author_id") == note_obj.author_id
+                date_match = existing.get("date") == date
+                if note_match and author_match and date_match:
+                    match_id = existing.get("id")
+                    break
 
         # If there is no duplicate note, just go ahead.  Otherwise we're not going
         # to set this note
@@ -352,6 +361,8 @@ class JournalLikeObject(SeamlessMixin, DomainObject):
             self.__seamless__.add_to_list_with_struct("admin.note_ids", note_obj.id)
         else:
             note_obj.set_id(match_id)
+            note_obj.set_created(created_date)
+            self._notes[note_obj.id] = note_obj
 
         if assigned_to is not None or deadline is not None:
             # this is a flag

@@ -26,6 +26,14 @@ blueprint = Blueprint('workflow', __name__)
 def restrict():
     return restrict_to_role(constants.ROLE_ADMIN)
 
+@blueprint.after_request
+def no_cache(response):
+    if response.mimetype == "text/html":
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
 @blueprint.route('/')
 @login_required
 @ssl_required
@@ -159,7 +167,7 @@ def note(note_id=None):
 
         resource.remove_note_by_id(note_id)
         resource.save()
-        the_lock.delete()  # delete the lock, as we don't need it any more
+        # the_lock.delete()  # delete the lock, as we don't need it any more
 
         data = {
             "id": note_id,
@@ -179,7 +187,7 @@ def note(note_id=None):
             if note_obj is None:
                 abort(404)
 
-            resource.add_note(note=note_text, id=note_id, author_id=current_user.id)  # Update the note text and author
+            note_obj = resource.add_note(note=note_text, id=note_id, author_id=current_user.id)  # Update the note text and author
 
             # not doing it this way, as we want to make sure the resource knows the note
             # has been updated
@@ -189,7 +197,7 @@ def note(note_id=None):
             note_obj = resource.add_note(note=note_text, author_id=current_user.id)
 
         resource.save()
-        the_lock.delete()  # delete the lock, as we don't need it any more
+        # the_lock.delete()  # delete the lock, as we don't need it any more
 
         # FIXME: not ideal to call internal method
         data = resource._note_to_legacy_dict(note_obj)

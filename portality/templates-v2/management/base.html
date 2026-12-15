@@ -8,7 +8,11 @@
 {% set associate_of_groups, associate_of_assignments = associate_of() %}
 
 {% block base_meta %}
-    {% block management_meta %}{% endblock %}
+    {% block management_meta %}
+        <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+        <meta http-equiv="Pragma" content="no-cache">
+        <meta http-equiv="Expires" content="0">
+    {% endblock %}
 {% endblock %}
 
 {% block base_stylesheets %}
