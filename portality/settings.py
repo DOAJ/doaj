@@ -1555,8 +1555,10 @@ INITIAL_HARVEST_DATE = "2015-12-01T00:00:00Z"
 # in the local.cfg instead
 HARVEST_ACCOUNTS = []
 
-# Which sources ("epmc", "scielo") to harvest for each account, e.g. {"<account id>": ["scielo"]}.
-# Accounts not listed here are harvested from EPMC only.  Like HARVEST_ACCOUNTS, set this in local.cfg
+# Which sources ("epmc", "scielo") to harvest for each account, keyed by account id.
+# An account not listed here is harvested from EPMC only.  A listed account is harvested
+# from exactly the sources given, so ["scielo"] means no EPMC and ["epmc", "scielo"] means both.
+# Like HARVEST_ACCOUNTS, set this in local.cfg
 HARVEST_ACCOUNT_SOURCES = {}
 
 # Amount of time a harvester record is allowed to be in "queued" or "processing" state before we
