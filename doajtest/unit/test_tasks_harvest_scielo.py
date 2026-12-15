@@ -1,3 +1,4 @@
+from datetime import timedelta
 from copy import deepcopy
 from unittest.mock import Mock, patch
 
@@ -7,6 +8,7 @@ from portality import models
 from portality.background import BackgroundApi
 from portality.bll.services.article import ArticleService
 from portality.core import app
+from portality.lib import dates
 from portality.lib.thread_utils import wait_until
 from portality.tasks.harvester import HarvesterBackgroundTask
 from portality.tasks.harvester_helpers.workflow import HarvesterWorkflow
@@ -170,7 +172,7 @@ class TestSciELOHarvestTask(DoajTestCase):
         self.publisher.add_journal(self.journal.id)
         self.publisher.save()
         self.journal.save(blocking=True)
-        self.old = {k: app.config.get(k) for k in ("HARVEST_ACCOUNTS", "HARVEST_ACCOUNT_SOURCES")}
+        self.old = {k: app.config.get(k) for k in ("HARVEST_ACCOUNTS", "HARVEST_ACCOUNT_SOURCES", "INITIAL_HARVEST_DATE")}
 
     def tearDown(self):
         super(TestSciELOHarvestTask, self).tearDown()
@@ -196,6 +198,27 @@ class TestSciELOHarvestTask(DoajTestCase):
         state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
         assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
         assert state.get_last_harvest("epmc") is None
+
+    @with_es(indices=[models.Article.__type__, models.Journal.__type__],
+             warm_mappings=[models.Article.__type__])
+    @patch('portality.tasks.harvester_helpers.epmc.client.EuropePMC.query')
+    @patch('portality.lib.httputil.requests.get')
+    def test_04_account_can_be_harvested_from_both_sources(self, mock_get, mock_epmc):
+        app.config['HARVEST_ACCOUNTS'] = [self.publisher.id]
+        app.config['HARVEST_ACCOUNT_SOURCES'] = {self.publisher.id: ["epmc", "scielo"]}
+        # EPMC is queried a day at a time, so keep its range short
+        app.config['INITIAL_HARVEST_DATE'] = dates.format(dates.now() - timedelta(days=2))
+        mock_get.return_value = response([RECORD])
+        mock_epmc.return_value = ([], None)
+
+        job = HarvesterBackgroundTask.prepare("testuser")
+        BackgroundApi.execute(HarvesterBackgroundTask(job))
+
+        wait_until(lambda: len(list(self.journal.all_articles())) > 0)
+        assert mock_epmc.called
+        assert mock_get.called
+        state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
+        assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
 
     @patch('portality.lib.httputil.requests.get')
     def test_03_only_issns_doaj_has_are_sent(self, mock_get):
