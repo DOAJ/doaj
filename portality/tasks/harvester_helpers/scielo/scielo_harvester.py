@@ -160,7 +160,7 @@ class SciELOHarvester(HarvesterPlugin):
         date_parts = (record.get("publication_date") or "").split("-")
         if date_parts[0]:
             bibjson["year"] = date_parts[0]
-        if len(date_parts) > 1 and int(date_parts[1]):
+        if len(date_parts) > 1 and date_parts[1].isdigit() and int(date_parts[1]):
             bibjson["month"] = str(int(date_parts[1]))
 
         for field, value in (("title", first(journal, "v100")),

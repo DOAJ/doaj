@@ -66,6 +66,11 @@ class TestSciELOHarvester(DoajTestCase):
         assert article.get_identifier("eissn") == "9876-5432"
         assert article.get_identifier("doi") == "10.1590/scielo-test"
 
+    def test_11_malformed_month_is_dropped(self):
+        for date in ("2026-", "2026-ab", "2026-00"):
+            bj = SciELOHarvester().crosswalk(dict(RECORD, publication_date=date)).data["bibjson"]
+            assert bj["year"] == "2026" and "month" not in bj
+
     def test_02_language_fallback(self):
         record = deepcopy(RECORD)
         record["article"]["v12"] = [{"_": "Título en español", "l": "es"}, {"_": "Título", "l": "pt"}]
@@ -200,6 +205,21 @@ class TestSciELOHarvestTask(DoajTestCase):
         state = models.HarvestState.find_by_issn(self.publisher.id, "1234-5678")
         assert state.get_last_harvest("scielo") == "2026-11-03T00:00:00Z"
         assert state.get_last_harvest("epmc") is None
+
+    @with_es(indices=[models.Article.__type__, models.Journal.__type__],
+             warm_mappings=[models.Article.__type__])
+    @patch('portality.lib.httputil.requests.get')
+    def test_06_second_run_resumes_from_saved_date(self, mock_get):
+        app.config['HARVEST_ACCOUNT_SOURCES'] = {self.publisher.id: ["scielo"]}
+        mock_get.return_value = response([RECORD])
+        workflow = HarvesterWorkflow()
+
+        workflow.process_account(self.publisher.id)
+        assert {c.kwargs["params"]["from"] for c in mock_get.call_args_list} == {"1998-01-01"}
+
+        mock_get.reset_mock()
+        workflow.process_account(self.publisher.id)
+        assert {c.kwargs["params"]["from"] for c in mock_get.call_args_list} == {"2026-11-03"}
 
     @with_es(indices=[models.Article.__type__, models.Journal.__type__],
              warm_mappings=[models.Article.__type__])
