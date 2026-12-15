@@ -975,6 +975,7 @@ doaj.triage.questions.CheckboxesQuestion = class extends doaj.triage.questions.A
 
         if (noneIsChecked) {
             $otherCheckboxes.prop("checked", false);
+            $otherCheckboxes.trigger("change"); // this is required to close any conditional fields (e.g. on "other")
         }
 
         $otherCheckboxes.prop("disabled", noneIsChecked);

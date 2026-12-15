@@ -60,7 +60,8 @@
 <fieldset class="checkbox-list">
     <legend {% if checkboxes.capabilities.label_hidden %} class="sr-only" {% endif %}>{{ checkboxes.label }}</legend>
 {% endif %}
-    {% for control in checkboxes.options %}
+
+{% for control in checkboxes.options %}
     {% set input=control.control %}
     {% set content = {"value": ""} %}
     {% if input.content %}
@@ -68,15 +69,15 @@
     {% endif %}
     <div class="input inline">
         {% autoescape off %}
-        {{ make_tag(input, content.value) }}
+            {{ make_tag(input, content.value) }}
         {% endautoescape %}
         {% if control.label %}
-        {{ make_tag(control.label, control.label.content) }}
+            {{ make_tag(control.label, control.label.content) }}
         {% endif %}
     </div>
-    {% endfor %}
+{% endfor %}
 
-    {% if checkboxes.other %}
+{% if checkboxes.other %}
     {% set control = checkboxes.other %}
     {% set input=control.control %}
     {% set content = {"value": ""} %}
@@ -84,28 +85,30 @@
         {% set content.value=render_content(input.content) %}
     {% endif %}
 
-    {% autoescape off %}
     {% if other %}
         {% set other_field = other.control[0].control.attrs.id %}
     {% endif %}
+
     <div class="input inline">
-        {{ make_tag(input, content.value, controls=other_field, other=True) }}
+        {% autoescape off %}
+            {{ make_tag(input, content.value, controls=other_field, other=True) }}
         {% endautoescape %}
+
         {% if control.label %}
-        {{ make_tag(control.label, control.label.content) }}
+            {{ make_tag(control.label, control.label.content) }}
         {% endif %}
     </div>
-    {% endif %}
-    {% if other %}
+{% endif %}
+
+{% if other %}
     {% autoescape off %}
     <div class="input" data-role="other_value">
         {{ other.renderer.draw(other, application=application, wfc=wfc) }}
     </div>
     {% endautoescape %}
-    {% endif %}
+{% endif %}
 
-
-    {% if checkboxes.none %}
+{% if checkboxes.none %}
     <div class="input inline">
         {% set control = checkboxes.none %}
         {% set input=control.control %}
@@ -115,13 +118,15 @@
         {% endif %}
 
         {% autoescape off %}
-        {{ make_tag(input, content.value) }}
+            {{ make_tag(input, content.value) }}
         {% endautoescape %}
+
         {% if control.label %}
             {{ make_tag(control.label, control.label.content) }}
         {% endif %}
     </div>
-    {% endif %}
-    {% if checkboxes.multiple %}
-        </fieldset>
-    {% endif %}
+{% endif %}
+
+{% if checkboxes.multiple %}
+    </fieldset>
+{% endif %}
