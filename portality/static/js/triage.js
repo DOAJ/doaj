@@ -147,6 +147,7 @@ doaj.triage._runSave = function (options) {
     }
 
     doaj.triage._saving = true;
+    doaj.triage.errors.clearAll();
     var formData = new FormData($form[0]);
 
     $.ajax({
@@ -659,7 +660,6 @@ doaj.triage.questions.Question = class {
                 this.answer = $answer;
                 this._setupAnswered($answer);
                 if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore) {
-                    console.log("607")
                     doaj.triage.questions.currentQuestion.activateNext();
                 }
                 // doaj.triage.recommendation.setWasAnnouncedBefore(true);
