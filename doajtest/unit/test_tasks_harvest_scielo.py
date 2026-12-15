@@ -112,6 +112,9 @@ class TestSciELOHarvester(DoajTestCase):
         journal = SciELOHarvester().crosswalk(record).data["bibjson"]["journal"]
         assert (journal["start_page"], journal["end_page"]) == ("10", "12")
 
+        record["article"]["v14"] = None
+        assert "start_page" not in SciELOHarvester().crosswalk(record).data["bibjson"]["journal"]
+
     def test_05_bad_author_data_is_dropped(self):
         record = deepcopy(RECORD)
         record["article"]["v10"] = [{"n": "Ana", "s": "Silva", "k": "not-an-orcid", "1": "missing"}]

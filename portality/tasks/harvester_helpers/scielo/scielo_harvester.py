@@ -117,7 +117,7 @@ class SciELOHarvester(HarvesterPlugin):
         journal = record.get("title", {})
 
         def values(source, tag, key="_"):
-            return [v[key] for v in source.get(tag, []) if v.get(key)]
+            return [v[key] for v in source.get(tag) or [] if v.get(key)]
 
         def first(source, tag, key="_"):
             return next(iter(values(source, tag, key)), None)
