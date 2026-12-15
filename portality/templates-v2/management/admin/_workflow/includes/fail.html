@@ -107,3 +107,24 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rejectReason = document.getElementById("reject_reason");
+        const note = document.getElementById("note");
+
+        function syncNoteRequirement() {
+            const needsNote = rejectReason.value === "";
+            note.required = needsNote;
+            note.setCustomValidity(
+                needsNote && !note.value.trim()
+                    ? "Please enter a note when selecting Other."
+                    : ""
+            );
+        }
+
+        rejectReason.addEventListener("change", syncNoteRequirement);
+        note.addEventListener("input", syncNoteRequirement);
+        syncNoteRequirement(); // set initial state
+    });
+</script>

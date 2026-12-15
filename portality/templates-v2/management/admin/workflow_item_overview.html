@@ -41,7 +41,7 @@
         const section = document.getElementById('rejection_section');
         section.hidden = !section.hidden;
         this.setAttribute('aria-expanded', String(!section.hidden));
-        this.textContent = section.hidden ? 'Reject this application (not recommended)' : 'Cancel';
+        this.textContent = section.hidden ? 'Reject this application (not recommended)' : 'Cancel Rejection';
     ">
                 Reject this application (not recommended)
             </button>
@@ -63,7 +63,7 @@
         const section = document.getElementById('assign_section');
         section.hidden = !section.hidden;
         this.setAttribute('aria-expanded', String(!section.hidden));
-        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel Reassign';
     ">
                 Assign someone
             </button>
@@ -79,7 +79,7 @@
         const section = document.getElementById('reassign_section');
         section.hidden = !section.hidden;
         this.setAttribute('aria-expanded', String(!section.hidden));
-        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel';
+        this.textContent = section.hidden ? 'Assign someone else' : 'Cancel Reassign';
     ">
                 Assign someone else
             </button>
