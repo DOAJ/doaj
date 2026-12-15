@@ -210,8 +210,9 @@ class TriageWorkingState(State):
 
         old_status = self.application.application_status
 
+        # we prepend the actor.id to the note so that we can see who rejected the application in the future
         appSvc = DOAJ.applicationService()
-        appSvc.reject_application(self.application, event.actor, note=event.note)
+        appSvc.reject_application(self.application, event.actor, note=event.actor.id + ": " + event.note)
 
         # send the notification email to the user
         if old_status != constants.APPLICATION_STATUS_REJECTED:

@@ -493,7 +493,7 @@ def fail():
     if len(reasons) == 0:
         abort(400)
     reason = " - ".join(reasons)
-    note = Messages.REJECT_NOTE_WRAPPER.format(editor=current_user.id, note=reason)
+    note = Messages.REJECT_NOTE_WRAPPER.format(note=reason)
 
     if onward:
         onward = url_for(onward, application_id=app_id, wfc=wfc_id)

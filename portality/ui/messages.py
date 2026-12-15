@@ -83,7 +83,7 @@ class Messages(object):
 
     DIFF_TABLE_NOT_PRESENT = """-- Not held in journal metadata --"""
 
-    REJECT_NOTE_WRAPPER = """{editor}: This application was rejected with the reason '{note}'"""
+    REJECT_NOTE_WRAPPER = """This application was rejected with the reason '{note}'"""
 
     EXCEPTION_ARTICLE_BATCH_DUPLICATE = "One or more articles in this batch have duplicate identifiers"
     EXCEPTION_ARTICLE_BATCH_FAIL = "One or more articles failed to ingest; entire batch ingest halted"
