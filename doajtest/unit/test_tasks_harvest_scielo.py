@@ -9,6 +9,7 @@ from portality.bll.services.article import ArticleService
 from portality.core import app
 from portality.lib.thread_utils import wait_until
 from portality.tasks.harvester import HarvesterBackgroundTask
+from portality.tasks.harvester_helpers.workflow import HarvesterWorkflow
 from portality.tasks.harvester_helpers.scielo.scielo_harvester import SciELOHarvester, SciELOException
 
 # trimmed from a real ArticleMeta response, with the ISSNs of the journal fixture
@@ -123,6 +124,20 @@ class TestSciELOHarvester(DoajTestCase):
         article.is_api_valid()
         assert article.data["bibjson"]["author"] == [{"name": "Ana Silva"}]
         assert article.data["bibjson"]["keywords"] == ["Saúde"]
+
+    @patch('portality.tasks.harvester_helpers.workflow.Report')
+    @patch('portality.tasks.harvester_helpers.workflow.ArticlesCrudApi.create')
+    def test_10_incomplete_record_is_skipped_by_the_workflow(self, mock_create, mock_report):
+        record = deepcopy(RECORD)
+        del record["article"]["v12"]    # no title
+
+        # the crosswalk doesn't raise, so the harvest of the ISSN carries on ...
+        article = SciELOHarvester().crosswalk(record)
+
+        # ... and the workflow skips the record and reports it, without sending it to DOAJ
+        assert HarvesterWorkflow().process_article("acc", article) is False
+        assert mock_report.record_error.called
+        assert not mock_create.called
 
     @patch('portality.tasks.harvester_helpers.scielo.scielo_harvester.time.sleep')
     @patch('portality.lib.httputil.requests.get')

@@ -197,7 +197,7 @@ class SciELOHarvester(HarvesterPlugin):
             bibjson["link"] = [{"type": "fulltext", "url": url}]
 
         article = doaj.Article()
-        # assigned directly so that an incomplete record is rejected (and reported) by the workflow's
-        # validation, rather than raising here and stopping the harvest
+        # Not validated here: the workflow's process_article() runs is_api_valid(), which skips and
+        # reports bad records (e.g. no title). Raising here would stop the rest of this ISSN's records.
         article.data["bibjson"] = bibjson
         return article
