@@ -144,7 +144,9 @@ class TestSciELOHarvester(DoajTestCase):
     @patch('portality.tasks.harvester_helpers.scielo.scielo_harvester.time.sleep')
     @patch('portality.lib.httputil.requests.get')
     def test_03_paging(self, mock_get, mock_sleep):
-        later = dict(RECORD, processing_date="2026-11-04")
+        later = deepcopy(RECORD)
+        later["processing_date"] = "2026-11-04"
+        later["article"]["v237"] = [{"_": "10.1590/scielo-test-2"}]
         mock_get.side_effect = [response([RECORD], total=101), response([later], total=101)]
 
         results = list(SciELOHarvester().iterate("1234-5678", "2026-11-01T00:00:00Z", "2026-11-30T00:00:00Z"))
@@ -257,7 +259,7 @@ class TestSciELOHarvestTask(DoajTestCase):
         app.config['HARVEST_ACCOUNTS'] = [self.publisher.id]
         app.config['HARVEST_ACCOUNT_SOURCES'] = {self.publisher.id: ["scielo"]}
         scl = dict(RECORD, code="S1234-56782026000100001", collection="scl")
-        spa = dict(scl, collection="spa", processing_date="2026-11-10")
+        spa = dict(scl, code="S1234-56782026000500001", collection="spa", processing_date="2026-11-10")   # same DOI, different code
 
         # the same article listed twice in one run is only produced once
         mock_get.return_value = response([scl, spa])

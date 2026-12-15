@@ -85,16 +85,16 @@ class SciELOHarvester(HarvesterPlugin):
 
         journals = models.Journal.find_by_issn(issn, in_doaj=True)
 
-        seen = set()    # the same article can be listed in several collections, with the same code
+        seen = set()    # the same article can be listed in several collections, with different codes but the same DOI
         while True:
             page = self._query(params)
             for record in page["objects"]:
-                code = record.get("code")
-                if code in seen:
-                    continue
-                if code:
-                    seen.add(code)
                 article = self.crosswalk(record)
+                doi = (article.get_identifier("doi") or "").lower()
+                if doi in seen:
+                    continue
+                if doi:
+                    seen.add(doi)
                 if len(journals) == 1:      # otherwise leave it for DOAJ's validation to reject
                     _match_issns(article, journals[0].bibjson(), issn)
                 # the caller resumes from this date; the API sorts its results by it
