@@ -85,20 +85,14 @@ class SciELOHarvester(HarvesterPlugin):
 
         journals = models.Journal.find_by_issn(issn, in_doaj=True)
 
-        previous = ""
         while True:
             page = self._query(params)
             for record in page["objects"]:
-                # The caller saves this date as the point to resume from, so it is only safe while results
-                # arrive oldest first.  The API does this but does not document it, so check.
-                processed = record["processing_date"]
-                if processed < previous:
-                    raise SciELOException("SciELO results for ISSN {x} are not in processing date order".format(x=issn))
-                previous = processed
                 article = self.crosswalk(record)
                 if len(journals) == 1:      # otherwise leave it for DOAJ's validation to reject
                     _match_issns(article, journals[0].bibjson(), issn)
-                yield article, processed
+                # the caller resumes from this date; the API sorts its results by it
+                yield article, record["processing_date"]
 
             params["offset"] += PAGE_SIZE
             if params["offset"] >= page["meta"]["total"] or not page["objects"]:

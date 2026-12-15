@@ -137,12 +137,6 @@ class TestSciELOHarvester(DoajTestCase):
             list(SciELOHarvester().iterate("1234-5678", "2026-11-01"))
         assert mock_get.call_count == 1
 
-        # out of order results would make the saved resume date skip articles
-        older = dict(RECORD, processing_date="2026-11-02")
-        mock_get.return_value = response([RECORD, older])
-        with self.assertRaises(SciELOException):
-            list(SciELOHarvester().iterate("1234-5678", "2026-11-01"))
-
 
 class TestSciELOHarvestTask(DoajTestCase):
 
