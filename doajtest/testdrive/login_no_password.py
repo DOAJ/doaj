@@ -16,7 +16,10 @@ class LoginNoPassword(TestDrive):
         self.report_accounts([(registered, pw), (partial, None)], report)
         for entry, acc in zip(report["accounts"], (registered, partial)):
             entry["email"] = acc.email
-        report["unregistered_email"] = self.create_random_str() + "@example.com"
+        # the testdrive page can't display None values
+        report["accounts"][1]["password"] = "(not set)"
+        del report["accounts"][1]["api_key"]
+        report["unregistered"] = {"email": self.create_random_str() + "@example.com"}
         return report
 
     def teardown(self, params) -> dict:
