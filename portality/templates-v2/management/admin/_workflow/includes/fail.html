@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-12 recommendation">
-        <div class="rejection-content">
+        <div class="rejection-content event_section">
 
             {% set stages = {
                 constants.EWF__LABEL__NORMAL: "Editorial Review (SV < 3)",
@@ -29,7 +29,7 @@
                     <p>This recommendation is based on your answers to the following questions:</p>
                     <ul>
                         {% for reason in recommendation.reasons %}
-                            <li>{{ reason.question.text }}</li>
+                        <li><a href="#{{reason.question.name}}_group--answer">{{ reason.question.text }}</a></li>
                         {% endfor %}
                     </ul>
                 {% endif %}
