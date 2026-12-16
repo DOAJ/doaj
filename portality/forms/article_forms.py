@@ -14,6 +14,7 @@ from portality.crosswalks.article_form import ArticleFormXWalk
 from portality.forms.fields import DOAJSelectField, TagListField
 from portality.forms.validate import OptionalIf, ThisOrThat, NoScriptTag, DifferentTo
 from portality.lib import dates
+from portality.models.article import NoValidOwnerException
 from portality.models.v1 import bibjson
 from portality.ui.messages import Messages
 from portality.ui import templates
@@ -535,7 +536,10 @@ def choices_for_article_issns(user, article_id=None,
         # ~~->Article:Model~~
         a = models.Article.pull(article_id)
         if a:
-            owner = a.get_owner()
+            try:
+                owner = a.get_owner()
+            except NoValidOwnerException:
+                owner = None
 
     if not owner:
         owner = user.id

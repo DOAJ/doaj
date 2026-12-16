@@ -249,8 +249,11 @@ class Article(SeamlessMixin, DomainObject):
             for s in subs:
                 sbj.add_subject(s.get("scheme"), s.get("term"), s.get("code"))
 
-        # Add owner (at time of deletion) information
-        stone.owner = self.get_owner()
+        # Add owner (at time of deletion) information, if it can be determined
+        try:
+            stone.owner = self.get_owner()
+        except NoValidOwnerException:
+            stone.owner = None
 
         return stone
 
@@ -671,7 +674,7 @@ class Article(SeamlessMixin, DomainObject):
 
         # multiple owners means ownership of this article is confused
         if len(owners) > 1:
-            return NoValidOwnerException
+            raise NoValidOwnerException
 
         return owners[0]
 

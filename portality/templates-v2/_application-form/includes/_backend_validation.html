@@ -4,7 +4,10 @@
         <ul>
             {% for field, errors in formulaic_context.wtform_inst.errors.items() %}
                 {% set field_def = formulaic_context.get(field) %}
-                <li><a href="#question-{{ field_def.name }}">{{ field_def.label }}: {{ errors }}</a></li>
+                <li><a href="#question-{{ field_def.name }}">{{ field_def.label }}:
+                    {%- if errors is mapping %} {{ errors }}
+                    {%- else %}{% for e in errors %} {{ e.striptags() if e.striptags is defined else e }}{% if not loop.last %};{% endif %}{% endfor %}
+                    {%- endif %}</a></li>
             {% endfor %}
         </ul>
     </div>
