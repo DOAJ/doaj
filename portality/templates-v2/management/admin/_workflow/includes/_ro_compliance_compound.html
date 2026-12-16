@@ -12,9 +12,12 @@
 {% endfor %}
 
 <div style="padding: .725rem 0;">
+
+    {% if wfc.module == "triage" %} {# FIXME: shouldn't have a bare text value here, and we will need to think about this more generally around permissions to edit #}
+        <a href="{{ url_for('workflow.triage_form', application_id=application.id) }}#{{compound.name}}" class="ro_check" id="{{compound.name}}--answer">
+    {% endif %}
     {% autoescape off %}
-    <a href="{{ url_for('workflow.triage_form', application_id=application.id) }}#{{compound.name}}" class="ro_check" id="{{compound.name}}--answer">
-        {{ ns.check.renderer.draw(ns.check, application=application, wfc=wfc) }}</a>
+        {{ ns.check.renderer.draw(ns.check, application=application, wfc=wfc) }}{% if wfc.module == "triage" %}</a>{% endif %}
     {% endautoescape %}
 
 
