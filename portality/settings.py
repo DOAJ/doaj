@@ -10,7 +10,7 @@ from datetime import datetime
 # Application Version information
 # ~~->API:Feature~~
 
-DOAJ_VERSION = "8.7.7"
+DOAJ_VERSION = "8.7.11"
 API_VERSION = "4.0.1"
 
 ######################################
@@ -77,6 +77,7 @@ ELASTIC_SEARCH_SNAPSHOT_TTL = 366
 ES_TERMS_LIMIT = 1024
 ELASTICSEARCH_REQ_TIMEOUT = 20  # Seconds - used in core.py for whole ES connection request timeout
 ES_READ_TIMEOUT = '2m'  # Minutes - used in DAO for searches
+QUERY_SERVICE_ES_RETRIES = 3  # attempts per user-facing search via the QueryService (/query and the API)
 
 #####################################################
 # Elastic APM config  (MUST be configured in env file)
@@ -787,7 +788,8 @@ QUERY_ROUTE = {
             "query_filters": ["only_in_doaj", "last_update_fallback", "search_all_meta"],
             "result_filters": ["public_result_filter"],
             "dao": "portality.models.Journal",  # ~~->Journal:Model~~
-            "required_parameters": {"ref": ["ssw", "public_journal", "subject_page"]}
+            "required_parameters": {"ref": ["ssw", "public_journal", "subject_page"]},
+            "request_cache": True
         },
         # ~~->PublicArticleQuery:Endpoint~~
         "article": {
@@ -797,7 +799,8 @@ QUERY_ROUTE = {
             "query_filters": ["only_in_doaj"],
             "result_filters": ["public_result_filter"],
             "dao": "portality.models.Article",  # ~~->Article:Model~~
-            "required_parameters": {"ref": ["public_article", "toc", "subject_page"]}
+            "required_parameters": {"ref": ["public_article", "toc", "subject_page"]},
+            "request_cache": True
         },
         # back-compat for fixed query widget
         # ~~->PublicJournalArticleQuery:Endpoint~~
@@ -1525,6 +1528,13 @@ EPMC_REST_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/"
 EPMC_TARGET_VERSION = "6.9"  # doc here: https://europepmc.org/docs/Europe_PMC_RESTful_Release_Notes.pdf
 EPMC_HARVESTER_THROTTLE = 0.2
 
+# Retry transient EPMC failures rather than failing the whole harvest run.
+# Back-off is 2**attempt * factor seconds, capped at max: 4, 8, 16, 32, 64, 128... (~4 minutes total over 6 retries)
+EPMC_HTTP_RETRIES = 6
+EPMC_HTTP_BACK_OFF_FACTOR = 2
+EPMC_HTTP_MAX_BACK_OFF = 120
+EPMC_HTTP_RETRY_CODES = [429, 500, 502, 503, 504]
+
 # General harvester configuration
 HARVESTERS = [
     "portality.tasks.harvester_helpers.epmc.epmc_harvester.EPMCHarvester"
@@ -1726,7 +1736,9 @@ BG_MONITOR_LAST_SUCCESSFULLY_RUN_CONFIG = {
         'last_run_successful_in': _DAY + _HOUR
     },
     'harvest': {
-        'last_run_successful_in': _DAY + 2 * _HOUR
+        # The run starts at 05:30 but with EPMC retries can be in `processing` until ~10:30,
+        # so the previous day's run must still be in the window then.
+        'last_run_successful_in': _DAY + 8 * _HOUR
     },
     'journal_csv': {
         'last_run_successful_in': 2 * _HOUR

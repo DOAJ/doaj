@@ -2,6 +2,40 @@
 
 **Note, issue refs on the doajPM (project management) board aren't public.**
 
+### 8.7.11
+Static pages update
+
+Dry-run investigation for deferred release 'Permit multiple affiliations in article metadata'
+https://github.com/DOAJ/doajPM/issues/2959
+
+Error text when applying journal has same homepage as one indexed already
+https://github.com/DOAJ/doajPM/issues/4365
+
+Prefer HTTPS links on application form
+https://github.com/DOAJ/doajPM/issues/4370
+
+### 8.7.10
+Static pages update
+Timestamps in huey error logs
+Enable upload of references in article metadata
+https://github.com/DOAJ/doajPM/issues/3985
+
+### 8.7.9
+Static pages update
+Fix for menu hover
+https://github.com/DOAJ/doajPM/issues/4355
+
+Font zooming improvements
+https://github.com/DOAJ/doajPM/issues/4147
+
+### 8.7.8
+Static pages update
+Add edit button for logged-in publishers to submit update-request from ToC page
+https://github.com/DOAJ/doajPM/issues/4158
+
+OpenURL exception handling and logic improvements
+https://github.com/DOAJ/doajPM/issues/4124
+
 ### 8.7.7
 Static pages release
 Reindex Alt title to fix public search

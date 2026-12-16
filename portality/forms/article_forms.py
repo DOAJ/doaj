@@ -14,6 +14,7 @@ from portality.crosswalks.article_form import ArticleFormXWalk
 from portality.forms.fields import DOAJSelectField, TagListField
 from portality.forms.validate import OptionalIf, ThisOrThat, NoScriptTag, DifferentTo
 from portality.lib import dates
+from portality.models.article import NoValidOwnerException
 from portality.ui.messages import Messages
 from portality.ui import templates
 
@@ -534,7 +535,10 @@ def choices_for_article_issns(user, article_id=None,
         # ~~->Article:Model~~
         a = models.Article.pull(article_id)
         if a:
-            owner = a.get_owner()
+            try:
+                owner = a.get_owner()
+            except NoValidOwnerException:
+                owner = None
 
     if not owner:
         owner = user.id
@@ -567,6 +571,7 @@ class ArticleForm(Form):
     authors = FieldList(FormField(AuthorForm), min_entries=1) # We have to do the validation for this at a higher level
     abstract = TextAreaField("Abstract", [validators.Optional(), NoScriptTag()])
     keywords = TagListField("Keywords", [validators.Optional(), NoScriptTag()], description="Use a , to separate keywords") # enhanced with select2
+    references = TextAreaField("References", [validators.Optional(), NoScriptTag()], description="One reference per line")
     fulltext = StringField("Full-text URL", [OptionalIf("doi", "You must provide the Full-Text URL or the DOI"), validators.URL()])
     publication_year = DOAJSelectField("Year", [validators.Optional()], choices=YEAR_CHOICES, default=str(dates.now().year))
     publication_month = DOAJSelectField("Month", [validators.Optional()], choices=MONTH_CHOICES, default="" )
