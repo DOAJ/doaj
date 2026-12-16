@@ -37,14 +37,14 @@ class Messages(object):
     )
     ACCOUNT__NOT_RECOGNISED = "Account not recognised."
     # Shared by nonexistent and no-password accounts so the login response can't be used to enumerate accounts (#4184)
-    ACCOUNT__LOGIN_NOT_RECOGNISED = "Account not recognised, or registration was not completed. Check your username (not your email address), or register or reset your password."
+    ACCOUNT__LOGIN_NOT_RECOGNISED = 'Account not recognised. Check your email address or username, <a href="{forgot_url}">reset your password</a> or <a href="{register_url}">register</a>.'
     ACCOUNT__INCORRECT_PASSWORD = 'The password you entered is incorrect. Try again or <a href="{forgot_url}">reset your password</a>.'
     ACCOUNT__REQUIRED_PARAMS_NOT_AVAILABLE = "Required parameters not available."
     ACCOUNT__INVALID_OR_EXPIRED_CODE = "Invalid or expired verification code"
     ACCOUNT__WELCOME_BACK = ("Welcome back.", "success")
     ACCOUNT__STATUS_LOGIN_FAILED = ("Login could not be completed due to account status.", "error")
     ACCOUNT__REQUEST_PROBLEM = ("There was a problem with your request.", "error")
-    ACCOUNT__RESET_EMAIL_SENT = "Instructions to reset your password have been sent to you. Please check your emails."
+    ACCOUNT__RESET_EMAIL_SENT = "If an account exists for that email address or username, we have sent it instructions to reset your password. If nothing arrives, check the spelling and your spam folder."
     ACCOUNT__PASSWORDS_NOT_MATCH = ("Passwords do not match - please try again", "error")
     ACCOUNT__PASSWORD_SET_AND_LOGGED_IN = ("New password has been set and you're now logged in.", "success")
     ACCOUNT__LOGGED_OUT = ("You are now logged out", "success")

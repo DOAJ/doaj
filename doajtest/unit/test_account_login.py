@@ -229,3 +229,40 @@ class TestAccountLogin(DoajTestCase):
                     self.assertIn(b'id="show-password"', resp.data)
                     # ...and so should the script that makes it work
                     self.assertIn(b"$('#show-password').on('click'", resp.data)
+
+    def _incomplete_account(self):
+        acc = Account.make_account(email="incomplete@example.com", username="incomplete", name="Incomplete", roles=['publisher'])
+        acc.save(blocking=True)
+        return acc
+
+    def test_06_verify_code_no_password_same_as_unrecognised(self):
+        """#4184: entering a code must not reveal an unfinished registration."""
+        self._incomplete_account()
+        for email in ('incomplete@example.com', 'doesnotexist@example.com'):
+            resp = self.app_client.post('/account/verify-code', data=dict(email=email, code='000000'), follow_redirects=True)
+            self.assertIn(b'Account not recognised', resp.data)
+
+    @patch('portality.view.account.DOAJ.eventsService')
+    def test_07_forgot_same_response_for_any_account(self, mock_events):
+        """#4184: forgot password must not reveal whether an account exists."""
+        self._incomplete_account()
+        for un in ('incomplete@example.com', 'doesnotexist@example.com'):
+            resp = self.app_client.post('/account/forgot', data=dict(un=un), follow_redirects=True)
+            self.assertIn(b'If an account exists', resp.data)
+            self.assertNotIn(b'not recognised', resp.data)
+        mock_events.return_value.trigger.assert_called_once()
+
+    @patch('portality.view.account.DOAJ.eventsService')
+    def test_08_register_incomplete_same_response_as_new(self, mock_events):
+        """#4184: registering an unfinished account's email looks like a new registration and changes nothing."""
+        before = self._incomplete_account()
+        for email in ('incomplete@example.com', 'brandnew@example.com'):
+            resp = self.app_client.post('/account/register', data=dict(
+                sender_email=email, name='Someone Else', identifier=Account.new_short_uuid(), hptimer='999999'
+            ), follow_redirects=True)
+            self.assertNotIn(b'already in use', resp.data)
+            self.assertIn(email.encode(), resp.data)
+        after = Account.pull('incomplete')
+        self.assertEqual((after.name, after.role), (before.name, before.role))
+        self.assertNotEqual(after.reset_token, before.reset_token)
+        self.assertEqual(mock_events.return_value.trigger.call_count, 2)

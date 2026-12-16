@@ -80,3 +80,103 @@ tests:
     - step: Click on the login link in the email
       results:
       - User is automatically logged in without needing to enter the verification code
+
+- title: Login to an account which has not completed registration
+  context:
+    role: anonymous
+    testdrive: login_no_password
+  steps:
+    - step: Log into DOAJ with your own account (the testdrive page needs a login), then activate the testdrive at /testdrive/login_no_password. The first account listed has a password, the second (password "null") has registered but never set one. Keep the testdrive tab open (leaving it deletes the accounts) and do the rest in a private window
+      path: /testdrive/login_no_password
+    - step: Go to /account/login, enter the email of the second account, click "Prefer to use a password?", enter any password and click "Log in with password"
+      path: /account/login
+      results:
+      - There is no server error
+      - The message "Account not recognised. Check your email address or username, reset your password or register." is displayed under the username field, and "reset your password" and "register" are working links
+      - There is no "Login could not be completed due to account status" banner
+    - step: Repeat with the unregistered_email supplied by the testdrive
+      results:
+      - The page is exactly the same as for the second account (same message, same place, no extra banner)
+    - step: Repeat both of the above using the username of the second account, then a made-up username
+      results:
+      - Both show the same message as above
+    - step: Reload /account/login, enter the email of the second account and click "Send me a login link"
+      results:
+      - The same "Account not recognised" message is displayed
+      - No login code form is shown and no email is sent
+    - step: Repeat with the unregistered_email
+      results:
+      - The page is exactly the same as for the second account
+- title: Login with an invalid action does not reveal whether an account exists
+  context:
+    role: anonymous
+    testdrive: login_no_password
+  steps:
+    - step: Log into DOAJ with your own account (the testdrive page needs a login), then activate the testdrive at /testdrive/login_no_password, keep that tab open, and do the rest in a private window
+      path: /testdrive/login_no_password
+    - step: Go to /account/login, enter the email of the first account, then run this in the browser developer console - document.getElementById('action').value='garbage'; document.querySelector('.form-login').submit()
+      path: /account/login
+      results:
+      - The message "There was a problem with your request." is displayed
+      - The "Account not recognised" message is NOT displayed
+    - step: Repeat with the unregistered_email
+      results:
+      - The page is exactly the same as for the first account
+- title: Login still works for a fully registered account
+  context:
+    role: anonymous
+    testdrive: login_no_password
+  steps:
+    - step: Log into DOAJ with your own account (the testdrive page needs a login), then activate the testdrive at /testdrive/login_no_password, keep that tab open, and do the rest in a private window
+      path: /testdrive/login_no_password
+    - step: Go to /account/login and log in to the first account with a wrong password
+      path: /account/login
+      results:
+      - The message "The password you entered is incorrect" is displayed under the password field
+    - step: Log in with the correct password
+      results:
+      - You are logged in and "Welcome back." is displayed
+    - step: Log out, go to /account/login, enter the email of the first account and click "Send me a login link"
+      path: /account/login
+      results:
+      - A message says a login link has been sent, and the verification code form is displayed
+- title: Registration and password reset do not reveal an incomplete registration
+  context:
+    role: anonymous
+    testdrive: login_no_password
+  steps:
+    - step: Log into DOAJ with your own account (the testdrive page needs a login), then activate the testdrive at /testdrive/login_no_password, keep that tab open, and do the rest in a private window
+      path: /testdrive/login_no_password
+    - step: Go to /account/register, register with the email of the second account and any name
+      path: /account/register
+      results:
+      - The "That email address is already in use" error is NOT displayed
+      - You are redirected to the homepage and asked to verify your email address
+    - step: Repeat with the unregistered_email
+      results:
+      - The result is the same as for the second account, apart from the email address shown
+    - step: Register with the email of the first account
+      path: /account/register
+      results:
+      - The "That email address is already in use" error is displayed
+    - step: Go to /account/forgot and submit the email of the second account
+      path: /account/forgot
+      results:
+      - The message "If an account exists for that email address or username, we have sent it instructions to reset your password." is displayed
+    - step: Repeat with a made-up email address, then a made-up username
+      path: /account/forgot
+      results:
+      - The page and message are exactly the same as for the second account
+- title: Entering a login code does not reveal an incomplete registration
+  context:
+    role: anonymous
+    testdrive: login_no_password
+  steps:
+    - step: Log into DOAJ with your own account (the testdrive page needs a login), then activate the testdrive at /testdrive/login_no_password, keep that tab open, and do the rest in a private window
+      path: /testdrive/login_no_password
+    - step: Visit /account/verify-code?code=000000&email= followed by the email of the second account
+      results:
+      - The "Account not recognised" message is displayed
+    - step: Repeat with a made-up email address
+      results:
+      - The page and message are exactly the same as for the second account

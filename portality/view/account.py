@@ -111,7 +111,7 @@ class RegisterForm(RedirectForm):
         validators.DataRequired(),
         validators.Length(min=3, max=254),
         validators.Email(message='Must be a valid email address'),
-        EmailAvailable(message="That email address is already in use. Please <a href='/account/forgot'>reset your password</a>. If you still cannot login, <a href='/contact'>contact us</a>.")
+        EmailAvailable(message="That email address is already in use. Please <a href='/account/forgot'>reset your password</a>. If you still cannot login, <a href='/contact'>contact us</a>.", allow_incomplete=True)
     ])
     roles = StringField('Roles')
     # These are honeypot (bot-trap) fields
@@ -435,7 +435,8 @@ def login():
     # usernames/emails exist by noticing a different message/response for a
     # partially-registered account. Shared between both except branches below
     # so they can't silently drift apart.
-    account_not_recognised_msg = Messages.ACCOUNT__LOGIN_NOT_RECOGNISED
+    account_not_recognised_msg = Messages.ACCOUNT__LOGIN_NOT_RECOGNISED.format(
+        forgot_url=url_for(".forgot"), register_url=url_for(".register"))
     if request.method == 'POST' and form.validate():
         username = form.user.data
         action = request.form.get('action')
@@ -502,8 +503,8 @@ def forgot():
             account = Account.pull_by_email(un)
 
         if account is None:
-            util.flash_with_url('Error - your account username / email address is not recognised.' + CONTACT_INSTR,
-                                'error')
+            # same response as success, so this page can't be used to find accounts (#4184)
+            Messages.flash(Messages.ACCOUNT__RESET_EMAIL_SENT)
             return render_template(templates.FORGOT_PASSWORD)
 
         if not account.data.get('email'):
@@ -585,13 +586,22 @@ def register(template=templates.REGISTER):
             return render_template(template, form=form)
 
         if form.validate():
-            account = Account.make_account(email=form.sender_email.data, username=form.identifier.data, name=form.name.data)
+            # only reachable for the public when the existing account never set a password
+            existing = None if current_user.is_authenticated else Account.pull_by_email(form.sender_email.data)
+            if existing:
+                # re-send the verification email; the form must not change an existing account's details or roles
+                account = existing
+                account.set_reset_token(uuid.uuid4().hex, app.config.get(
+                    "PASSWORD_CREATE_TIMEOUT", app.config.get("PASSWORD_RESET_TIMEOUT", 86400) * 14))
+            else:
+                account = Account.make_account(email=form.sender_email.data, username=form.identifier.data, name=form.name.data)
+
             if current_user.is_authenticated and current_user.has_role(constants.ROLE_ADMIN):
                 roles = [r.strip() for r in form.roles.data.split(',')]
                 for r in roles:
                     account.add_role(r)
-            else:
-                # for all accounts, add the default roles
+            elif not existing:
+                # for all new accounts, add the default roles
                 default_roles = app.config.get("DEFAULT_REGISTER_ROLES", [])
                 for role in default_roles:
                     account.add_role(role)
