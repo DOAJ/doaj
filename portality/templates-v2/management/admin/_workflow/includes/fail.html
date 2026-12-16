@@ -29,7 +29,7 @@
                     <p>This recommendation is based on your answers to the following questions:</p>
                     <ul>
                         {% for reason in recommendation.reasons %}
-                            <li>{{ reason.question.text }}</li>
+                        <li><a href="#{{reason.question.name}}_group--answer">{{ reason.question.text }}</a></li>
                         {% endfor %}
                     </ul>
                 {% endif %}

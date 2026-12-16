@@ -13,7 +13,7 @@
 
 <div style="padding: .725rem 0;">
     {% autoescape off %}
-    <a href="{{ url_for('workflow.triage_form', application_id=application.id) }}#{{compound.name}}" class="ro_check">
+    <a href="{{ url_for('workflow.triage_form', application_id=application.id) }}#{{compound.name}}" class="ro_check" id="{{compound.name}}--answer">
         {{ ns.check.renderer.draw(ns.check, application=application, wfc=wfc) }}</a>
     {% endautoescape %}
 
