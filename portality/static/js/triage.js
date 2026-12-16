@@ -55,6 +55,8 @@ doaj.triage.recommendation = new doaj.triage.Recommendation(
 );
 doaj.triage._saving = false;
 doaj.triage._queuedOptions = null;
+doaj.triage._pendingOptions = null;
+doaj.triage._saveDispatchScheduled = false;
 
 
 
@@ -73,16 +75,39 @@ doaj.triage.requestSave = function (options) {
         onFailure: null
     }, options || {});
 
-    if (doaj.triage._saving) {
-        doaj.triage._queuedOptions =
-            doaj.triage._mergeQueuedOptions(
-                doaj.triage._queuedOptions,
-                options
-            );
+    doaj.triage._pendingOptions =
+        doaj.triage._mergeQueuedOptions(
+            doaj.triage._pendingOptions,
+            options
+        );
+
+    if (doaj.triage._saveDispatchScheduled) {
         return;
     }
 
-    doaj.triage._runSave(options);
+    doaj.triage._saveDispatchScheduled = true;
+
+    window.setTimeout(function () {
+        doaj.triage._saveDispatchScheduled = false;
+
+        const pending = doaj.triage._pendingOptions;
+        doaj.triage._pendingOptions = null;
+
+        if (!pending) {
+            return;
+        }
+
+        if (doaj.triage._saving) {
+            doaj.triage._queuedOptions =
+                doaj.triage._mergeQueuedOptions(
+                    doaj.triage._queuedOptions,
+                    pending
+                );
+            return;
+        }
+
+        doaj.triage._runSave(pending);
+    }, 0);
 };
 
 doaj.triage._showSaveSuccess = function () {
