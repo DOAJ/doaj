@@ -1,5 +1,6 @@
 from typing import Type, Union
 
+from portality.bll.services.workflow.cancelled import Cancelled
 from portality.bll.services.workflow.quality_review import IntegrityEthicsAwaitingAssignment, QualityReviewAssessment
 from portality.bll.services.workflow.quick_fail import QuickFailAwaitingAssignment, QuickFailCriteriaCheck
 from portality.bll.services.workflow.rejected import Rejected
@@ -25,7 +26,10 @@ class WorkflowService:
         QualityReviewAssessment,
 
         # Rejected State
-        Rejected
+        Rejected,
+
+        # Cancelled State
+        Cancelled
     ]
 
     def iterate_state(self, state:Type[State]):
