@@ -32,7 +32,7 @@ $.extend(true, doaj, {
             let legacyUrl = current_scheme + "//" + current_domain + doaj.adminWorkflowSearchConfig.adminForm + resultobj.application.id;
             let overviewUrl = current_scheme + "//" + current_domain + doaj.adminWorkflowSearchConfig.workflowPage + resultobj.application.id;
             return `
-                <a href="${overviewUrl}" style="margin-right: 20px;">Open in Legacy Admin Form</a>
+                <a href="${legacyUrl}" style="margin-right: 20px;">Open in Legacy Admin Form</a>
                 <a href="${overviewUrl}" style="margin-right: 20px;">View Workflow Overview</a>
                 `;
         },
