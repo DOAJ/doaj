@@ -468,9 +468,7 @@ class TestModels(DoajTestCase):
 
     @patch_history_dir("ARTICLE_HISTORY_DIR")
     def test_06_article_deletes(self):
-        # each article below needs a matching journal, otherwise deleting
-        # it can't find an owner and Article.get_owner() raises
-        # NoValidOwnerException instead of tombstoning
+        # each article below has a matching journal, so its tombstone records an owner
         for i in range(5):
             j = models.Journal()
             j.set_in_doaj(True)
@@ -1920,9 +1918,7 @@ class TestModels(DoajTestCase):
 
     def test_42_make_article_tombstone(self):
         # the articles below all use ArticleFixtureFactory's default
-        # pissn/eissn (1234-5678 / 9876-5432); without a matching journal,
-        # Article.get_owner() can't find an owner and _tombstone() raises
-        # NoValidOwnerException instead of succeeding
+        # pissn/eissn (1234-5678 / 9876-5432); a matching journal gives the tombstone an owner
         j = models.Journal()
         j.set_in_doaj(True)
         jbj = j.bibjson()
@@ -1967,6 +1963,36 @@ class TestModels(DoajTestCase):
         assert wait_until(lambda: models.ArticleTombstone.pull(a.id) is not None)
         stone = models.ArticleTombstone.pull(a.id)
         assert stone is not None
+
+    def test_42a_make_article_tombstone_without_single_owner(self):
+        a = models.Article(**ArticleFixtureFactory.make_article_source(in_doaj=True))
+        a.set_id(a.makeid())
+
+        # no journal for the article's ISSNs
+        with self.assertRaises(models.article.NoValidOwnerException):
+            a.get_owner()
+        t = a._tombstone()
+        assert t.owner is None
+        assert wait_until(lambda: models.ArticleTombstone.pull(a.id) is not None)
+
+        # the article's ISSNs belong to journals with different owners
+        for issn_type, issn, owner in [("P_ISSN", "1234-5678", "owner_one"), ("E_ISSN", "9876-5432", "owner_two")]:
+            j = models.Journal()
+            j.set_in_doaj(True)
+            jbj = j.bibjson()
+            jbj.title = "Journal for " + owner
+            jbj.add_identifier(getattr(jbj, issn_type), issn)
+            j.set_owner(owner)
+            j.save(blocking=True)
+
+        a = models.Article(**ArticleFixtureFactory.make_article_source(in_doaj=True))
+        a.set_id(a.makeid())
+
+        with self.assertRaises(models.article.NoValidOwnerException):
+            a.get_owner()
+        t = a._tombstone()
+        assert t.owner is None
+        assert wait_until(lambda: models.ArticleTombstone.pull(a.id) is not None)
 
     def test_43_add_remove_apc_bibjson(self):
         bj = models.JournalLikeBibJSON()

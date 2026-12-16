@@ -151,7 +151,7 @@
 
 - name: SAGE Publishing
   url: https://www.sagepublications.com/
-  logo: sage.svg
+  logo: Sage_logo_RGB_navy_onwhite.svg
 
 - name: Scandinavian University Press
   url: https://www.universitetsforlaget.no/en/
@@ -175,7 +175,11 @@
 
 - name: Taylor & Francis Group
   url: https://www.taylorandfrancisgroup.com/
-  logo: tf.svg  
+  logo: tf.svg
+
+- name: TDNet
+  url: https://www.tdnet.com/
+  logo: tdnet.png
   
 - name: Tsinghua University Press
   url: https://www.tsinghua.edu.cn/en/
