@@ -985,11 +985,11 @@ doaj.triage.questions.CheckboxesQuestion = class extends doaj.triage.questions.A
 doaj.triage.questions.Review = class extends doaj.triage.questions.Question {
     _initQuestion() {
         this.$editBtn = this.$wrapper.find(".button-edit");
-        this.$confirmCheckboxes = this.$wrapper.find(".confirmation-checkbox");
+        // this.$confirmCheckboxes = this.$wrapper.find(".confirmation-checkbox");
 
         this.$changeAnswerBtn.remove();
         // this.$answerInput.prop("disabled", this.$confirmCheckboxes.filter(":not(:checked)").length !== 0);
-        this.$answerInput.prop("checked", false);
+        // this.$answerInput.prop("checked", false);
         this.$answerInput.prop("disabled", false);
     }
 
