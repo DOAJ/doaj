@@ -111,7 +111,7 @@ class RegisterForm(RedirectForm):
         validators.DataRequired(),
         validators.Length(min=3, max=254),
         validators.Email(message='Must be a valid email address'),
-        EmailAvailable(message="That email address is already in use. Please <a href='/account/forgot'>reset your password</a>. If you still cannot login, <a href='/contact'>contact us</a>.")
+        EmailAvailable(message="That email address is already in use. Please <a href='/account/forgot'>reset your password</a>. If you still cannot login, <a href='/contact'>contact us</a>.", allow_incomplete=True)
     ])
     roles = StringField('Roles')
     # These are honeypot (bot-trap) fields
@@ -336,7 +336,7 @@ def verify_code():
             return redirect(url_for('account.login'))
 
         user = Account.pull_by_email(email)
-        if not user:
+        if not user or not user.has_password():
             Messages.flash(Messages.ACCOUNT__NOT_RECOGNISED)
             return redirect(url_for('account.login'))
 
@@ -408,9 +408,7 @@ def handle_password_login(user, form):
         return redirect(get_redirect_target(form=form, acc=user))
     else:
         forgot_url = url_for(".forgot")
-        form.password.errors.append(
-            f'The password you entered is incorrect. Try again or <a href="{forgot_url}">reset your password</a>.'
-        )
+        form.password.errors.append(Messages.ACCOUNT__INCORRECT_PASSWORD.format(forgot_url=forgot_url))
 
 def handle_incomplete_verification():
     forgot_url = url_for('.forgot')
@@ -431,31 +429,47 @@ def handle_login_template_rendering(form):
 def login():
     current_info = {'next': request.args.get('next', '')}
     form = LoginForm(request.form, csrf_enabled=False, **current_info)
+    # Issue #4184: an account that has registered but not yet set a password
+    # (no 'password' field at all) must produce a response indistinguishable
+    # from a nonexistent account - otherwise an attacker could enumerate which
+    # usernames/emails exist by noticing a different message/response for a
+    # partially-registered account. Shared between both except branches below
+    # so they can't silently drift apart.
+    account_not_recognised_msg = Messages.ACCOUNT__LOGIN_NOT_RECOGNISED.format(
+        forgot_url=url_for(".forgot"), register_url=url_for(".register"))
     if request.method == 'POST' and form.validate():
         username = form.user.data
         action = request.form.get('action')
 
         svc = DOAJ.accountService()
         try:
+            # Validate the action BEFORE resolving the user. An invalid action
+            # must fail identically regardless of whether the account exists -
+            # otherwise an attacker can send action=<garbage> with a guessed
+            # username/email and use the response (generic "request problem"
+            # vs "account not recognised") as an account-existence oracle,
+            # without needing to touch passwords at all. Same leak class as
+            # issue #4184, just a different trigger.
+            if action not in ('get_link', 'password_login'):
+                raise bll_exc.ArgumentException("Unknown login action")
+
             user = svc.resolve_user(username)
-            if user is None:
+            # An account with no password hasn't finished registering: treat it as nonexistent for BOTH
+            # actions, so get_link can't send a code/email that confirms the account exists (#4184).
+            if user is None or not user.has_password():
                 raise bll_exc.NoSuchObjectException()
 
             if action == 'get_link':
                 return _handle_pwless_login(user, form, request.args.get("redirected", ""))
 
-            elif action == 'password_login':
+            else:  # action == 'password_login'
                 account = svc.verify_password_login(user, form.password.data)
                 login_user(account, remember=True)
                 Messages.flash(Messages.ACCOUNT__WELCOME_BACK)
                 return redirect(get_redirect_target(form=form, acc=account))
 
-            else:
-                # Unknown action
-                raise bll_exc.ArgumentException("Unknown login action")
-
         except bll_exc.NoSuchObjectException:
-            form.user.errors.append('Account not recognised. If you entered an email address, try your username instead.')
+            form.user.errors.append(account_not_recognised_msg)
         except bll_exc.IllegalStatusException as e:
             msg = str(e) if e.args else ""
             if msg == 'incomplete_verification':
@@ -463,9 +477,10 @@ def login():
                 return redirect(url_for('doaj.home'))
             elif msg == 'incorrect_password':
                 forgot_url = url_for(".forgot")
-                form.password.errors.append(
-                    f'The password you entered is incorrect. Try again or <a href="{forgot_url}">reset your password</a>.'
-                )
+                form.password.errors.append(Messages.ACCOUNT__INCORRECT_PASSWORD.format(forgot_url=forgot_url))
+            elif msg == 'no_password':
+                # See comment above account_not_recognised_msg definition.
+                form.user.errors.append(account_not_recognised_msg)
             else:
                 # Generic illegal status
                 Messages.flash(Messages.ACCOUNT__STATUS_LOGIN_FAILED)
@@ -488,8 +503,8 @@ def forgot():
             account = Account.pull_by_email(un)
 
         if account is None:
-            util.flash_with_url('Error - your account username / email address is not recognised.' + CONTACT_INSTR,
-                                'error')
+            # same response as success, so this page can't be used to find accounts (#4184)
+            Messages.flash(Messages.ACCOUNT__RESET_EMAIL_SENT)
             return render_template(templates.FORGOT_PASSWORD)
 
         if not account.data.get('email'):
@@ -571,13 +586,22 @@ def register(template=templates.REGISTER):
             return render_template(template, form=form)
 
         if form.validate():
-            account = Account.make_account(email=form.sender_email.data, username=form.identifier.data, name=form.name.data)
+            # only reachable for the public when the existing account never set a password
+            existing = None if current_user.is_authenticated else Account.pull_by_email(form.sender_email.data)
+            if existing:
+                # re-send the verification email; the form must not change an existing account's details or roles
+                account = existing
+                account.set_reset_token(uuid.uuid4().hex, app.config.get(
+                    "PASSWORD_CREATE_TIMEOUT", app.config.get("PASSWORD_RESET_TIMEOUT", 86400) * 14))
+            else:
+                account = Account.make_account(email=form.sender_email.data, username=form.identifier.data, name=form.name.data)
+
             if current_user.is_authenticated and current_user.has_role(constants.ROLE_ADMIN):
                 roles = [r.strip() for r in form.roles.data.split(',')]
                 for r in roles:
                     account.add_role(r)
-            else:
-                # for all accounts, add the default roles
+            elif not existing:
+                # for all new accounts, add the default roles
                 default_roles = app.config.get("DEFAULT_REGISTER_ROLES", [])
                 for role in default_roles:
                     account.add_role(role)
