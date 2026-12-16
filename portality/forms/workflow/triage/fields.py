@@ -146,6 +146,12 @@ class ReviewCapability(CompoundFieldCapability):
     render_class = TriageReviewCompoundRenderer
     control_class = Radio
     js_class = "review"
+    alt_render = {
+        "ro": {
+            "render_class": ROComplianceCompound
+        }
+    }
+
 
 
 class ComplianceCheckCapability(FormFieldCapability):
