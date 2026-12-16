@@ -1,0 +1,220 @@
+# ~~ ArticleIdentifiers:FunctionalTest -> ArticleIdentifiers:Feature ~~
+suite: Article Identifiers
+testset: Article Identifiers
+
+tests:
+- title: Publisher adds identifiers using the article metadata form
+  context:
+    role: publisher
+    testdrive: article_identifiers
+  steps:
+  - step: Run the testdrive for article_identifiers. Keep the testdrive page open; it lists the accounts, the journal
+      and the articles used in these tests
+    path: /testdrive/article_identifiers
+  - step: Log in as the publisher given on the testdrive page
+  - step: Go to the "Enter Article Metadata" tab in the "Publisher Area"
+    path: /publisher/metadata
+    results:
+    - Below the Full-Text URL and DOI fields there is an "Identifiers" section with one empty row
+    - The row has a "Select type" dropdown, an empty identifier field and a "Remove Identifier" button
+    - The "Remove Identifier" button is hidden while there is only one row
+    - Under "Location(s)" there is an "eLocation ID" field next to the Start and End page fields
+  - step: Open the identifier type dropdown
+    results:
+    - The options are "Select type", HANDLE, ARK, URN, DOR, PURL and Other
+    - DOI is not offered (the DOI has its own field)
+  - step: Select "Other"
+    results:
+    - A free-text "Type" field appears next to the dropdown
+  - step: Select HANDLE instead
+    results:
+    - The free-text "Type" field is hidden again
+  - step: Click "Add More Identifiers" twice
+    results:
+    - Two more empty rows are added, each with its own "Remove Identifier" button
+  - step: Click "Remove Identifier" on the last row
+    results:
+    - That row is removed and the other rows keep what was entered in them
+  - step: Fill in a title, an author, the Full-Text URL "https://example.com/testdrive/form-1", select the testdrive
+      journal's Print and Online ISSNs, and enter the eLocation ID "e42"
+  - step: 'Fill in the identifier rows: row 1 HANDLE "not-a-handle"; row 2 left empty'
+  - step: Click "Add Article"
+    results:
+    - The article is not created
+    - Under row 1 there is the error "A Handle is a prefix of digits and dots, a "/", and a suffix, e.g. 20.500.12345/678"
+  - step: 'Change row 1 to HANDLE "20.500.12345/form-1". In row 2 select ARK and leave the identifier empty'
+  - step: Click "Add Article"
+    results:
+    - The article is not created
+    - Under the Identifiers section there is the error "Please provide both the type and the identifier value. DOI,
+      ISSN and eLocation ID have their own fields and cannot be added here."
+  - step: 'In row 2 select "Other", type "doi" into the free-text Type field and enter "10.1234/sneaky"'
+  - step: Click "Add Article"
+    results:
+    - The article is not created, and the same Identifiers error is shown (DOI cannot be added as an "Other" identifier)
+  - step: 'Change row 2 to HANDLE "20.500.12345/form-2". Add three more rows: ARK "ark:/12345/form",
+      URN "urn:nbn:de:1234-form" and "Other" with Type "Local ID" and value "LOCAL-FORM-1"'
+  - step: Click "Add Article"
+    results:
+    - 'The confirmation message "Article created/updated" is shown, with a link to the new article'
+  - step: Follow the link to the new article's public page
+    results:
+    - Both Handles are listed under the heading "Handle", each linking to https://hdl.handle.net/...
+    - The ARK is listed under "ARK", linking to https://n2t.net/ark:/12345/form
+    - The URN is listed under "URN" as plain text (no link)
+    - The "Other" identifier is listed under "local id" as plain text
+    - '"eLocation ID" shows "e42"'
+    - The DOI field was left empty, so no DOI is shown
+
+- title: Admin edits an article's identifiers
+  context:
+    role: admin
+    testdrive: article_identifiers
+  steps:
+  - step: Log in as the admin given on the testdrive page
+  - step: Follow the "admin_edit" link for "article_with_identifiers" on the testdrive page
+    results:
+    - The Identifiers section has one row per identifier, 7 in total
+    - The HANDLE, ARK, URN, DOR and PURL rows have that type selected in the dropdown
+    - The "local id" row has "Other" selected and its free-text Type field shows "local id"
+    - The eLocation ID field shows "e1001"
+    - The DOI field still shows the article's DOI
+  - step: Without changing anything, click the button to save the article
+    results:
+    - The article is saved
+    - On reloading the page, all 7 identifier rows and the eLocation ID are still there with the same types and values
+  - step: Remove the URN row and change the PURL value to "purl.org/missing-scheme"
+  - step: Save the article
+    results:
+    - The article is not saved; under the PURL row there is the error "A PURL must be a full URL starting with
+      http:// or https://"
+  - step: Change the PURL value to "https://purl.org/doaj/testdrive/edited" and save
+    results:
+    - The article is saved
+    - On reloading the page, there are 6 identifier rows (no URN) and the PURL shows the new value
+  - step: Follow the "admin_edit" link for "article_without_identifiers" on the testdrive page
+    results:
+    - The Identifiers section has a single empty row
+  - step: Add a DOR identifier "20.1001.1.12345678.2024.9.9.9.9" and save the article
+    results:
+    - The article is saved
+    - The article's public page ("public_page" link on the testdrive page) lists the DOR as plain text
+
+- title: Identifiers on the public article page
+  context:
+    role: anonymous
+    testdrive: article_identifiers
+  steps:
+  - step: Follow the "public_page" link for "article_with_identifiers" on the testdrive page (if you ran the admin
+      test above first, the URN and PURL will reflect your edits)
+    results:
+    - Below the DOI, each identifier is listed with its type as the heading - Handle (twice), ARK, URN, DOR, PURL and
+      "local id"
+    - The Handles link to https://hdl.handle.net/20.500.12345/testdrive-1 and .../testdrive-2
+    - The ARK links to https://n2t.net/ark:/12345/testdrive
+    - The PURL links to its own URL
+    - The URN, DOR and "local id" identifiers are shown as plain text
+    - '"eLocation ID" shows "e1001"'
+  - step: Follow the "public_page" link for "article_without_identifiers"
+    results:
+    - Only the DOI is shown; there are no identifier or eLocation ID entries
+
+- title: Upload identifiers with DOAJ XML
+  context:
+    role: publisher
+    testdrive: article_identifiers
+  steps:
+  - step: Log in as the publisher given on the testdrive page and go to the "Upload Article XML" tab
+    path: /publisher/uploadfile
+  - step: Upload the file "identifiers.xml" from the DOAJ folder in resources, choosing the DOAJ schema
+    resource: /xml_upload_test_package/DOAJ/identifiers.xml
+    results:
+    - The file is accepted for processing
+  - step: Wait for the upload to be processed (refresh the page) and check its status in the upload history
+    results:
+    - The status is "successfully processed" and one article was created
+  - step: Find the article "Identifiers uploaded from DOAJ XML" (e.g. from the journal's ToC, linked on the testdrive
+      page) and open its public page
+    results:
+    - It lists two Handles, an ARK, a URN, a DOR, a PURL, a "local id" identifier "LOCAL-DOAJ-XML-1" and an
+      identifier with no name, "UNNAMED-DOAJ-XML-1", under the heading "Other identifier"
+    - '"eLocation ID" shows "e2024"'
+  - step: Upload the file "identifiers_invalid_format.xml" from the DOAJ folder in resources
+    resource: /xml_upload_test_package/DOAJ/identifiers_invalid_format.xml
+    results:
+    - After processing, the upload has failed
+    - The reason given includes 'Invalid HANDLE identifier "not-a-handle"'
+  - step: Upload the file "identifiers_invalid_type.xml" from the DOAJ folder in resources
+    resource: /xml_upload_test_package/DOAJ/identifiers_invalid_type.xml
+    results:
+    - The upload fails schema validation (the identifier type "doi" is not allowed; DOIs go in the doi element)
+
+- title: Upload identifiers with Crossref XML
+  context:
+    role: publisher
+    testdrive: article_identifiers
+  steps:
+  - step: Log in as the publisher given on the testdrive page and go to the "Upload Article XML" tab
+    path: /publisher/uploadfile
+  - step: Upload the file "identifiers.xml" from the Crossref 4.4.2 folder in resources, choosing the Crossref 4.4.2
+      schema
+    resource: /xml_upload_test_package/Crossref/4.4.2/identifiers.xml
+    results:
+    - After processing, the upload is successful and one article was created
+  - step: Open the public page of the article "Identifiers uploaded from Crossref 4.4.2 XML"
+    results:
+    - The Handle "20.500.12345/crossref-442" is listed under "Handle", linking to https://hdl.handle.net/20.500.12345/crossref-442
+    - 'As plain text: an "article_number" identifier "AN-4.4.2", a "pii" identifier "S0000-0000(24)4.4.2-X", a
+      "pmid" identifier "38000442" and "CR-OTHER-442" under "Other identifier"'
+    - '"eLocation ID" shows "e4.4.2" (the publisher_item eLocator)'
+    - The DOI is still "10.1234/td-ids-crossref-4.4.2"
+  - step: Repeat with "identifiers.xml" from the Crossref 5.3.1 folder, choosing the Crossref 5.3.1 schema
+    resource: /xml_upload_test_package/Crossref/5.3.1/identifiers.xml
+    results:
+    - The article "Identifiers uploaded from Crossref 5.3.1 XML" shows the Handle 20.500.12345/crossref-531 (linked),
+      "article_number" AN-5.3.1, "pii" S0000-0000(24)5.3.1-X, "pmid" 38000531, "Other identifier" CR-OTHER-531 and
+      eLocation ID "e5.3.1"
+  - step: Upload the file "identifiers_invalid_format.xml" from the Crossref 4.4.2 folder, choosing the Crossref 4.4.2
+      schema
+    resource: /xml_upload_test_package/Crossref/4.4.2/identifiers_invalid_format.xml
+    results:
+    - After processing, the upload has failed
+    - The reason given includes 'Invalid HANDLE identifier "not-a-handle"'
+  - step: Repeat with "identifiers_invalid_format.xml" from the Crossref 5.3.1 folder, choosing the Crossref 5.3.1
+      schema
+    resource: /xml_upload_test_package/Crossref/5.3.1/identifiers_invalid_format.xml
+    results:
+    - The upload fails with the same reason
+
+- title: Identifiers in OAI-PMH and the API
+  context:
+    role: anonymous
+    testdrive: article_identifiers
+  steps:
+  - step: Follow the "oai_dc" link for "article_with_identifiers" on the testdrive page
+    results:
+    - The record has a dc:identifier for each Handle, ARK, URN, DOR, PURL and "local id" value, as well as the DOI
+      and ISSNs
+    - There is no dc:identifier for the eLocation ID "e1001"
+  - step: Follow the "api" link for "article_with_identifiers" on the testdrive page
+    results:
+    - The bibjson.identifier list contains only the DOI and ISSNs; the new identifier types are not (yet) part of the API
+  - step: 'Save the "bibjson" part of that response to a file article.json as {"bibjson": ...}, then update the article
+      through the API with the publisher''s API key from the testdrive page, e.g.
+      curl -X PUT -H "Content-Type: application/json" -d @article.json "[base url]/api/articles/[article id]?api_key=[api key]"'
+    results:
+    - The API responds with 204 (no content)
+  - step: Open the article's public page again
+    results:
+    - All the Handle, ARK, URN, DOR, PURL and "local id" identifiers and the eLocation ID are still shown - an API
+      update does not remove identifiers the API can't see
+
+- title: Clean up
+  context:
+    role: anonymous
+    testdrive: article_identifiers
+  steps:
+  - step: Click the link at the bottom of the testdrive page to remove the testdrive data
+    results:
+    - The accounts, the journal and all articles with the ISSNs 1111-1111 / 2222-2222 (including those created
+      through the form or by uploading XML) are removed

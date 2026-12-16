@@ -14,6 +14,8 @@ class CrossrefXWalk442(object):
     """
     format_name = "crossref442"
     NS = {'x': 'http://www.crossref.org/schema/4.4.2', 'j': 'http://www.ncbi.nlm.nih.gov/JATS1'}
+    # publisher_item types (lower-cased) which are stored as the article's eLocation ID
+    ELOCATION_TYPES = ["elocator", "e-location", "elocation", "elocation-id"]
 
     """
     Example record:
@@ -171,6 +173,7 @@ class CrossrefXWalk442(object):
         self.extract_issue(journal, bibjson)
         self.extract_pages(record, journal, bibjson)
         self.extract_doi(record, journal, bibjson)
+        self.extract_identifiers(record, journal, bibjson)
         self.extract_fulltext(record, journal, bibjson)
         self.extract_article_title(record, journal, bibjson)
         self.extract_authors(record, journal, bibjson)
@@ -284,6 +287,33 @@ class CrossrefXWalk442(object):
             doi = _element(d, "x:doi", self.NS)
             if doi is not None:
                 bibjson.add_identifier(bibjson.DOI, doi)
+
+    def extract_identifiers(self, record, journal, bibjson):
+        # This is used to extract item_number such as article number, eLocator, or e-location
+        # and capture other identifiers such as handle, ark, doi, urn, dor and purl
+        # Both item_number and identifier have a type attribute which is free text.
+        # ToDO - Do we need to differentiate between item_number and other identifiers?
+        publisher_item = record.find("x:publisher_item", self.NS)
+        if publisher_item is None:
+            return
+
+        elements = (publisher_item.findall("x:item_number", self.NS) +
+                    publisher_item.findall("x:identifier", self.NS))
+        for el in elements:
+            # item_number carries its type in item_number_type, identifier in id_type; both are optional
+            value = (el.text or "").strip()
+            if value == "":
+                continue
+            typ = (el.get("item_number_type") or el.get("id_type") or "").strip().lower()
+
+            if typ in self.ELOCATION_TYPES:
+                bibjson.add_identifier(bibjson.ELOCATION, value)
+            elif typ in bibjson.NAMED_IDENTIFIERS:
+                # never let a publisher_item overwrite the DOI/ISSNs taken from their dedicated elements
+                continue
+            else:
+                # identifier values may be case-sensitive (handles, ARKs, URLs), so store them as given
+                bibjson.add_other_identifier(typ if typ else "other", value)
 
     def extract_fulltext(self, record, journal, bibjson):
         d = record.find("x:doi_data", self.NS)

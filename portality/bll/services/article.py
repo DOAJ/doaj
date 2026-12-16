@@ -1,6 +1,6 @@
 from portality.lib import dates
 from portality.lib.argvalidate import argvalidate
-from portality import models, constants
+from portality import models, constants, regex
 from portality.bll import exceptions, DOAJ
 from portality.ui.messages import Messages
 from portality.lib.dataobj import DataStructureException
@@ -158,6 +158,15 @@ class ArticleService(object):
                 raise exceptions.DuplicateArticleException(Messages.EXCEPTION_DUPLICATE_NO_PERMISSION)
         return is_update
 
+    @staticmethod
+    def _validate_other_identifiers(article_bibjson: models.ArticleBibJSON):
+        """ Reject the article if any of its additional identifiers (handle, ark, ...) is malformed """
+        for ident in article_bibjson.other_identifiers:
+            idtype, value = ident.get("type"), ident.get("id")
+            if not regex.is_valid_article_identifier(idtype, value):
+                raise exceptions.ArticleNotAcceptable(message=Messages.EXCEPTION_INVALID_ARTICLE_IDENTIFIER.format(
+                    type=idtype.upper(), value=value, hint=Messages.ARTICLE_IDENTIFIER_FORMAT_HINTS.get(idtype, "")))
+
     # here we should have the final point of validation for all incoming articles
     @staticmethod
     def _validate_issns(article_bibjson: models.ArticleBibJSON):
@@ -276,6 +285,7 @@ class ArticleService(object):
         if doi is None and ft is None:
             raise exceptions.ArticleNotAcceptable(message=Messages.EXCEPTION_NO_DOI_NO_FULLTEXT)
 
+        self._validate_other_identifiers(bj)
         self._validate_issns(bj)
 
         try:

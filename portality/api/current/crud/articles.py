@@ -135,6 +135,24 @@ class ArticlesCrudApi(CrudApi):
             allowed_idents = constants.ALLOWED_ARTICLE_IDENT_TYPES
             data["bibjson"]["identifier"] = [i for i in idents if i.get("type") in allowed_idents]
 
+    @staticmethod
+    def _carry_over_identifiers(old_article: models.Article, new_article: models.Article):
+        """
+        The API doesn't (yet) expose identifiers other than the DOI/ISSNs, so an update can't include them:
+        keep the existing article's other identifiers (handle, ark, eLocation, ...) rather than dropping them
+        """
+        old_bj, new_bj = old_article.bibjson(), new_article.bibjson()
+        for ident in old_bj.get_identifiers():
+            idtype = ident.get("type")
+            if idtype in constants.ALLOWED_ARTICLE_IDENT_TYPES:
+                continue
+            if idtype == old_bj.ELOCATION:
+                new_bj.add_identifier(new_bj.ELOCATION, ident.get("id"))
+            elif idtype == old_bj.OTHER:
+                new_bj.add_other_identifier(ident.get("other_name") or old_bj.OTHER, ident.get("id"))
+            else:
+                new_bj.add_other_identifier(idtype, ident.get("id"))
+
     @classmethod
     def prep_article(cls, data: Dict, account: models.Account) -> models.Article:
         # ensure that the identifiers supplied are allowed, before we send it over to the
@@ -274,6 +292,7 @@ class ArticlesCrudApi(CrudApi):
         new_ar.set_id(id)
         new_ar.set_created(ar.created_date)
         new_ar.bibjson().set_subjects(ar.bibjson().subjects())
+        cls._carry_over_identifiers(ar, new_ar)
 
         try:
             # Article save occurs in the BLL create_article

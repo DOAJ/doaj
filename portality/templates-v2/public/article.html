@@ -128,6 +128,23 @@
                             </dd>
                         {% endif %}
 
+                        {% for identifier in bibjson.other_identifiers %}
+                            {% set identifier_url = bibjson.other_identifier_url(identifier) %}
+                            <dt>{{ bibjson.other_identifier_label(identifier) }}</dt>
+                            <dd>
+                                {% if identifier_url %}
+                                    <a href="{{ identifier_url }}" target="_blank" rel="noopener">{{ identifier.id }}</a>
+                                {% else %}
+                                    {{ identifier.id }}
+                                {% endif %}
+                            </dd>
+                        {% endfor %}
+
+                        {% if bibjson.elocation %}
+                            <dt>eLocation ID</dt>
+                            <dd>{{ bibjson.elocation }}</dd>
+                        {% endif %}
+
                         {% if bibjson.volume or bibjson.number %}
                             <dt>Journal volume & issue</dt>
                             <dd>
