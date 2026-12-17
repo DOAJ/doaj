@@ -19,6 +19,25 @@ from portality.models.v2.shared_structs import ARTICLE_STRUCT
 from portality.lib import normalise, dates
 
 
+def authors_with_legacy_affiliations(authors):
+    """
+    Return copies of the given author dicts, with any legacy single "affiliation" folded into the
+    "affiliations" list, so unmigrated records are presented in the new format. Authors are not
+    merged, and the input is not modified. Remove once the 2959 migration has run.
+    """
+    out = []
+    for author in authors or []:
+        a = deepcopy(author)
+        legacy = a.pop("affiliation", None)
+        if legacy:
+            affs = a.get("affiliations") or []
+            if legacy not in affs:
+                affs.append(legacy)
+            a["affiliations"] = affs
+        out.append(a)
+    return out
+
+
 class NoJournalException(Exception):
     pass
 
@@ -50,7 +69,9 @@ ARTICLE_BIBJSON_EXTENSION = {
                     "fields" : {
                         "name" : {"coerce" : "unicode"},
                         "email" : {"coerce": "unicode"},
-                        "orcid_id" : {"coerce" : "unicode"}
+                        "orcid_id" : {"coerce" : "unicode"},
+                        # legacy single affiliation; still permitted until the 2959 migration has run
+                        "affiliation" : {"coerce" : "unicode"}
                     },
                     "lists" : {
                         "affiliations" : {"contains" : "field", "coerce" : "unicode"}

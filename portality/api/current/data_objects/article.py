@@ -314,6 +314,9 @@ class OutgoingArticleDO(dataobj.DataObj, swagger.SwaggerSupport):
         if "end_page" in dat["bibjson"]:
             dat["bibjson"].get("journal", {})["end_page"] = dat["bibjson"]["end_page"]
             del dat["bibjson"]["end_page"]
+        # present any unmigrated legacy "affiliation" in the "affiliations" list (until the 2959 migration has run)
+        if "author" in dat["bibjson"]:
+            dat["bibjson"]["author"] = models.article.authors_with_legacy_affiliations(dat["bibjson"]["author"])
         return cls(dat)
     
     @classmethod

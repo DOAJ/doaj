@@ -115,6 +115,9 @@
                                         {% for aff in author.affiliations %}
                                             <dd>{{aff}}</dd>
                                         {% endfor %}
+                                    {% elif author.affiliation %}
+                                        {# legacy single affiliation, until the 2959 migration has run #}
+                                        <dd>{{author.affiliation}}</dd>
                                     {% endif %}
                                 {% endfor %}
                             </dl>
