@@ -15,13 +15,18 @@ class TestQueryFilters(DoajTestCase):
         self.q = Query()
         assert self.q.as_dict() == {"track_total_hits": True, "query": {"match_all": {}}}, self.q.as_dict()
         super(TestQueryFilters, self).setUp()
+        self._ctxs = []
 
     def tearDown(self):
+        # pop any request contexts we pushed, so the logged-in user doesn't leak into later tests
+        while self._ctxs:
+            self._ctxs.pop().pop()
         super(TestQueryFilters, self).tearDown()
 
     def _make_and_push_test_context(self, path="/", acc=None):
         ctx = self.app_test.test_request_context(path)
         ctx.push()
+        self._ctxs.append(ctx)
         if acc is not None:
             login_user(acc)
 
