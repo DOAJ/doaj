@@ -114,7 +114,7 @@ $.extend(true, doaj, {
                     category: "facet",
                     field : "created_date",
                     interval: "month",
-                    display: "Created Date",
+                    display: "Date applied",
                     displayFormatter : function(val) {
                         return (new Date(parseInt(val))).toLocaleDateString(undefined, {
                             month: "short",
@@ -270,11 +270,14 @@ $.extend(true, doaj, {
                     id: "selected-filters",
                     category: "selected-filters",
                     fieldDisplays: {
-                        "state.module.exact" : "Module",
-                        "state.stage.exact" : "Stage",
+                        "state.module.exact" : "Review Workflow Stage",
+                        "state.stage.exact" : "Internal State",
                         "state.reviewer.exact" : "Reviewer",
-                        "created_date" : "Created Date",
+                        "created_date" : "Date applied",
                         "last_updated" : "Last Updated"
+                    },
+                    valueMaps: {
+                        "state.module.exact" : doaj.adminWorkflowSearch.moduleValueMap
                     },
                     renderer : doaj.renderers.newSelectedFiltersRenderer({}),
                     rangeFunctions : {
