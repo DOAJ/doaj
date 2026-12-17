@@ -366,6 +366,7 @@ doaj.triage.questions.rejectionRecommendedSections = $("div.banner[id^='triage_r
 doaj.triage.questions.goToOverviewSRLinks = $("a[id^='go_to_overview']");
 doaj.triage.questions.dismissBtns = $("button[id^='dismiss_recommendation_banner']");
 doaj.triage.questions.AllQuestionsDoneSections = $("[id^='all_questions_done']");
+doaj.triage.questions.OutstandingLaterBanner = $("[id^='outstanding_later']");
 doaj.triage.rejectionRecommendedSectionsDismissed = false;
 doaj.triage.questions.showRejectionRecommendedBanners = function () {
     if (!doaj.triage.recommendation.wasAnnouncedBefore) {
@@ -410,6 +411,19 @@ doaj.triage.questions.hideAllQuestionsDoneBanner = function () {
     doaj.triage.questions.goToOverviewSRLinks._hide();
     $("#triage-announcement").text();
 }
+
+doaj.triage.questions.showOutstandingLaterBanner = function () {
+    doaj.triage.questions.OutstandingLaterBanner._show();
+    $("#triage-announcement").text(
+        "This is the last unanswered question. " +
+        "You need to answer it before you can proceed to the final review."
+    );
+};
+
+doaj.triage.questions.hideOutstandingLaterBanner = function () {
+    doaj.triage.questions.OutstandingLaterBanner._hide();
+    $("#triage-announcement").text("");
+};
 
 
 doaj.triage.questions.answerIcons = {
@@ -669,6 +683,7 @@ doaj.triage.questions.Question = class {
     changeAnswer() {
         this.$answerInput.prop("checked", false);
         doaj.triage.questions.hideAllQuestionsDoneBanner();
+        doaj.triage.questions.hideOutstandingLaterBanner();
         this.$answerInput.parent()._show();
         this.$headerBtn.find(".answer-icon").remove();
 
@@ -773,30 +788,50 @@ doaj.triage.questions.Question = class {
     }
 
     activateNext() {
+        const questions = doaj.triage.questions;
         const next = this.getNextUnanswered(this);
+
+        if (next === this && this.answer?.val() === "later") {
+            questions.showOutstandingLaterBanner();
+            this.scrollTo();
+            return;
+        }
 
         if (next) {
             next.activate();
         } else {
-            doaj.triage.questions.showAllQuestionsDoneBanner();
+            questions.showAllQuestionsDoneBanner();
             this.scrollTo();
         }
     }
 
     static getFirstUnanswered() {
-        return this.$all.find(question => !question.answer)
-            ?? this.$all.find(question => question.answer?.val() === "later");
+        const regular = this.$all.slice(0, -1);
+        const review = this.$all.at(-1);
+
+        return regular.find(q => !q.answer)
+            ?? regular.find(q => q.answer?.val() === "later")
+            ?? (review && !review.answer ? review : null);
     }
 
     getNextUnanswered(current) {
         const questions = doaj.triage.questions.Question.$all;
+        const last = questions.at(-1);
+        const regular = questions.slice(0, -1);
+
         const ordered = [
-            ...questions.slice(current.idx + 1),
-            ...questions.slice(0, current.idx)
+            ...regular.slice(current.idx + 1),
+            ...regular.slice(0, current.idx + 1)
         ];
 
-        return ordered.find(q => !q.answer)
-            || ordered.find(q => q.answer?.val() === "later");
+        const isPending = q => !q.answer || q.answer.val() === "later";
+        const pending = ordered.filter(isPending);
+
+        if (pending.length) {
+            return pending.find(q => !q.answer) ?? pending[0];
+        }
+
+        return last && isPending(last) ? last : null;
     }
 
     deactivate() {
