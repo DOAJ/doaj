@@ -62,8 +62,21 @@ so allow extra space above that on each node.
 
    The old and new author details are logged for each updated article.
 
+   That runs in one process over every article. To go faster, run the three split configs instead, each
+   in its own terminal at the same time:
+
+       python -u portality/upgrade.py -u portality/migrate/2959_multiple_affiliations/migrate_part1.json
+       python -u portality/upgrade.py -u portality/migrate/2959_multiple_affiliations/migrate_part2.json
+       python -u portality/upgrade.py -u portality/migrate/2959_multiple_affiliations/migrate_part3.json
+
+   Each takes the articles whose ID starts with its own characters (`0-4`, `5-a`, `b-f`), and only those
+   that still have an old-style `affiliation`, so articles with nothing to convert keep their
+   `last_updated`. If a run stops early, run it again: articles already converted drop out of its query.
+
 3. Check that the new index has the same number of articles as the old one, and that no article still has
-   the old field: a search for `exists: bibjson.author.affiliation` should return none.
+   the old field: a search for `exists: bibjson.author.affiliation.exact` should return none. That search
+   misses authors with `"affiliation": null`, so also run the dry run over everything: it should report
+   nothing to convert or merge.
 
 The old index (`doaj-article-20261112_search_alternative_title`) is not changed. To roll back, move the
 alias back to it. Delete it once the migration has been confirmed.
