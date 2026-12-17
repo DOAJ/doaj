@@ -4,6 +4,18 @@ $.extend(true, doaj, {
     adminWorkflowSearch : {
         activeEdges : {},
 
+        moduleValueMap : {
+            "triage" : "Triage",
+            "rejected" : "Rejected",
+            "cancelled": "Bypassed New Workflow",
+            "triaged_quick_fail_legacy": "Passed Triage: Editorial Screening",
+            "triaged_integrity_ethics_legacy": "Passed Triage: Integrity &amp; Ethics",
+        },
+
+        moduleName : function(val, resultobj, renderer) {
+            return doaj.adminWorkflowSearch.moduleValueMap[val] || val;
+        },
+
         openWorkflowOverview : function(val, resultobj, renderer) {
             if (resultobj.state.module !== "triage") {
                 return `<strong>This item is not currently in the new workflow, please use the legacy workflow</strong>`;
@@ -58,8 +70,9 @@ $.extend(true, doaj, {
                     id: "module",
                     category: "facet",
                     field: "state.module.exact",
-                    display: "Current Module",
+                    display: "Review Workflow Stage",
                     deactivateThreshold: 1,
+                    valueMap: doaj.adminWorkflowSearch.moduleValueMap,
                     renderer: edges.bs3.newRefiningANDTermSelectorRenderer({
                         controls: false,
                         open: true,
@@ -68,20 +81,20 @@ $.extend(true, doaj, {
                         hideInactive: true
                     })
                 }),
-                edges.newRefiningANDTermSelector({
-                    id: "stage",
-                    category: "facet",
-                    field: "state.stage.exact",
-                    display: "Current Stage",
-                    deactivateThreshold: 1,
-                    renderer: edges.bs3.newRefiningANDTermSelectorRenderer({
-                        controls: false,
-                        open: true,
-                        togglable: true,
-                        countFormat: countFormat,
-                        hideInactive: true
-                    })
-                }),
+                // edges.newRefiningANDTermSelector({
+                //     id: "stage",
+                //     category: "facet",
+                //     field: "state.stage.exact",
+                //     display: "Current Stage",
+                //     deactivateThreshold: 1,
+                //     renderer: edges.bs3.newRefiningANDTermSelectorRenderer({
+                //         controls: false,
+                //         open: true,
+                //         togglable: true,
+                //         countFormat: countFormat,
+                //         hideInactive: true
+                //     })
+                // }),
                 edges.newRefiningANDTermSelector({
                     id: "reviewer",
                     category: "facet",
@@ -146,7 +159,7 @@ $.extend(true, doaj, {
                     id: "search-controller",
                     category: "controller",
                     sortOptions: [
-                        {'display':'Date added to DOAJ','field':'created_date'},
+                        {'display':'Date applied','field':'created_date'},
                         {'display':'Last updated','field':'last_updated'}, // Note: last updated on UI points to when last updated by a person (via form)
                         {'display':'Application Title','field':'application.title.exact'}
                     ],
@@ -211,12 +224,13 @@ $.extend(true, doaj, {
                             [
                                 {
                                     "pre" : "Module: ",
+                                    valueFunction: doaj.adminWorkflowSearch.moduleName,
                                     field: "state.module"
                                 }
                             ],
                             [
                                 {
-                                    "pre" : "Stage: ",
+                                    "pre" : "Internal State: ",
                                     field: "state.stage"
                                 }
                             ],
