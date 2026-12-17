@@ -546,18 +546,26 @@ doaj.triage.questions.Question = class {
             that.setConditionalStatus($(this));
         });
 
-        this.$changedValues = [];
-
         // Subclass fields must exist before restoring answers or binding events.
         this._initQuestion();
+
+        this.$dynamicValues = {};
+        this.$valueInputs = this.$wrapper.find("input[data-value]");
+
+        this.$valueInputs.each((_, field) => {
+            const $field = $(field);
+
+            this.$dynamicValues[field.id] = {
+                prev: $field.val(),
+                new: undefined
+            };
+        });
 
         this.answer = this.checkAnswered();
 
         if (this.answer) {
             this.$continueBtn.addClass("checked");
         }
-
-        this.$valueInputs = this.$wrapper.find("input[data-value]");
 
         this._setupEvents();
     }
@@ -598,7 +606,7 @@ doaj.triage.questions.Question = class {
         const question = this;
 
         this.$valueInputs.on("change", function () {
-            question.$changedValues.push($(this));
+            question.$dynamicValues[this.id].new = $(this).val();
         });
 
         this.$conditionalTriggers.on("change", function () {
@@ -627,19 +635,32 @@ doaj.triage.questions.Question = class {
             question.$wrapper.find(`[data-conditional-id="${conditional}"]`)._hide();
         }
     }
+    restoreDynamicValues() {
+        this.$valueInputs.each((_, input) => {
+            const values = this.$dynamicValues[input.id];
+
+            $(input).val(values.prev);
+            values.new = undefined;
+        });
+    }
 
     updateDynamicValues() {
-        this.$changedValues.forEach(($input) => {
-            const value_name = $input.attr("data-value");
-            const val = $input.val();
+        this.$valueInputs.each((_, input) => {
+            const values = this.$dynamicValues[input.id];
+
+            if (values.new === undefined) return;
+
+            const value_name = $(input).attr("data-value");
 
             $(document)
                 .find(`[data-value="${value_name}"]`)
                 .not("input")
-                .html(val);
+                .html(values.new);
+
+            values.prev = values.new;
+            values.new = undefined;
         });
 
-        this.$changedValues = [];
     }
 
     _hide_save_reminder() {
@@ -671,6 +692,7 @@ doaj.triage.questions.Question = class {
         this.$continueBtn.removeClass("checked");
         this.$changeAnswerBtn.parent()._hide();
 
+        this.restoreDynamicValues();
         doaj.triage.requestSave();
     }
 
@@ -803,7 +825,6 @@ doaj.triage.questions.Question = class {
         ];
 
         const isPending = q => !q.answer || q.answer.val() === "later";
-
         const pending = ordered.filter(isPending);
 
         if (pending.length) {
