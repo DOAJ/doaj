@@ -320,12 +320,12 @@ triage:
     issn_title_match:
       id: "10"
       label: "Title match"
-      check: "Do the journal title and alternative title match across the application, website and ISSN Portal?"
+      check: "Does the journal title match across the application, website and ISSN Portal?"
       answers:
         compliant: "<span class='answer'>Yes</span>, this journal’s title and alternative title in the application, on the website and at ISSN portal match each other."
         non_compliant: "<span class='answer'>No</span>, this journal’s title or the alternative title in the application or on the website <strong>does not</strong>  match the ISSN portal"
         later: "I don't know - mark for later"
-        action: "Journal's title or alternative needs to be changed"
+        action: "Yes, but the Journal's title or alternative title in the application needs to be changed"
       action:
         instruction: 'Provide correct title and/or alternative title in the relevant input below. <strong> Titles must not contain an HTML script tag</strong></span>'
       remember: "<ul><li>Check both title and alternative title</li><li>If you need to edit the title always use the <strong>Online</strong> ISSN record (if available).</li></ul>"
@@ -546,7 +546,7 @@ triage:
       answers:
         compliant: "This journal does have a working website"
         non_compliant: "This journal does not have a working website"
-        action: "This journal has a working website, but its homepage url requires changes"
+        action: "Yes, but its homepage URL in the application needs to be changed"
         later: "I don't know - mark for later"
       info:
         homepage: "Journal's homepage"
@@ -696,7 +696,7 @@ triage:
         compliant: "<span class='answer'>Yes</span>, licensing policy is present and the same in all parts of the journal website"
         non_compliant: "<span class='answer'>No</span>, licensing policy is not present or it is not the same in all parts of the journal website"
         later: "I don't know - mark for later"
-        action: "Changes to licensing policy information are required"
+        action: "Yes, but licensing information in the application needs to be changed"
       application_info:
         homepage: "Journal's homepage"
         oa_license: "Licensing policy"
@@ -755,7 +755,7 @@ triage:
         compliant: "Copyright information is <strong>consistent</strong> across the journal website and/or articles"
         non_compliant: "Copyright information is <strong>inconsistent</strong> on the journal website and/or articles"
         later: "I don't know - mark for later"
-        action: "Changes to copyright url is required or I can’t find the information about copyrights."
+        action: "Copyright URL in the application needs to be changed or I cannot find the copyright information on the journal website"
       application_info:
         homepage: "Journal's homepage"
         oa_statement: "Open access statement"
@@ -891,7 +891,7 @@ triage:
     content_unique_link:
       id: "24"
       label: "Unique article links"
-      check: "Does each article have a unique URLs?"
+      check: "Does each article have a unique URL?"
       answers:
         compliant: "<span class='answer'>Yes</span>, each article <strong>does have</strong> a unique link"
         non_compliant: "Articles <strong>do not</strong> have unique links"
