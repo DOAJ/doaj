@@ -10,6 +10,14 @@ from copy import deepcopy
 from flask import url_for
 from portality.ui.messages import Messages
 from portality.bll.doaj import DOAJ
+from portality.models.article import authors_with_legacy_affiliations
+
+
+def _present_legacy_affiliations(source):
+    # present any unmigrated legacy "affiliation" in the "affiliations" list (until the 2959 migration has run)
+    bibjson = source.get("bibjson", {}) if isinstance(source, dict) else {}
+    if "author" in bibjson:
+        bibjson["author"] = authors_with_legacy_affiliations(bibjson["author"])
 
 
 class DiscoveryException(Exception):
@@ -312,6 +320,9 @@ class DiscoveryApi(Api):
             app.logger.error(u"Error executing discovery query search for {i}: {x} (ref: {y})".format(i=index_type, x=msg, y=magic))
             raise DiscoveryException("There was an error executing your query (ref: {y})".format(y=magic))
 
+        if index_type == "article":
+            for hit in res.get("hits", {}).get("hits", []):
+                _present_legacy_affiliations(hit.get("_source", {}))
         obs = klass.handle_es_raw_response(res, wrap=True)
         return cls._make_response(endpoint, res, q, page, page_size, sort, obs)
 
@@ -326,6 +337,8 @@ class DiscoveryApi(Api):
         # execute the query against the articles
         query_service = DOAJ.queryService()
         for result in query_service.scroll('api_query', index_type, raw_query, account, page_size, scan=scan):
+            if index_type == "article":
+                _present_legacy_affiliations(result)
             yield result
 
 

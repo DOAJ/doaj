@@ -8,6 +8,14 @@
     </thead>
     <tbody>
     <tr>
+        <td>17th December 2026</td>
+        <td>v4.1.0 - Articles now list each author once, with their affiliations in a list
+            <code>bibjson.author.affiliations</code>, replacing the single <code>bibjson.author.affiliation</code>.
+            Authors previously listed consecutively, once per affiliation, have been merged into one entry. Incoming articles
+            may still use <code>affiliation</code>, which is converted to <code>affiliations</code>.
+        </td>
+    </tr>
+    <tr>
         <td>21st August 2025</td>
         <td>v4.0.1 - Article API now normalises <code>bibjson.identifier.type</code> to lower-case (e.g.
             <code>DOI</code> becomes <code>doi</code>), and ignores identifier types which are not
