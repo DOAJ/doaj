@@ -6,6 +6,7 @@ from copy import deepcopy
 
 from portality.lib import dates
 from portality.lib.dates import FMT_DATE_STD
+from portality.models.article import authors_with_legacy_affiliations
 
 
 #####################################################################
@@ -422,7 +423,7 @@ class OAI_DOAJ_Article(OAI_Crosswalk):
         affiliations = []
         if bibjson.author:
             authors_elem = etree.SubElement(oai_doaj_article, self.OAI_DOAJ + "authors")
-            for author in bibjson.author:  # bibjson.author is a list, despite the name
+            for author in authors_with_legacy_affiliations(bibjson.author):  # bibjson.author is a list, despite the name
                 author_elem = etree.SubElement(authors_elem, self.OAI_DOAJ + "author")
                 if author.get('name'):
                     name_elem = etree.SubElement(author_elem, self.OAI_DOAJ + "name")
@@ -430,9 +431,10 @@ class OAI_DOAJ_Article(OAI_Crosswalk):
                 if author.get('email'):
                     email_elem = etree.SubElement(author_elem, self.OAI_DOAJ + "email")
                     set_text(email_elem, author.get('email'))
-                if author.get('affiliation'):
-                    new_affid = len(affiliations)  # use the length of the list as the id for each new item
-                    affiliations.append((new_affid, author['affiliation']))
+                author_affs = author.get('affiliations', [])
+                for aff in author_affs:
+                    new_affid = len(affiliations)
+                    affiliations.append((new_affid, aff))
                     author_affiliation_elem = etree.SubElement(author_elem, self.OAI_DOAJ + "affiliationId")
                     set_text(author_affiliation_elem, str(new_affid))
                 if author.get('orcid_id'):
