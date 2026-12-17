@@ -59,7 +59,6 @@ doaj.triage._pendingOptions = null;
 doaj.triage._saveDispatchScheduled = false;
 
 
-
 doaj.triage._announce = function ($region, message) {
     $region.empty();
 
@@ -369,7 +368,7 @@ doaj.triage.questions.dismissBtns = $("button[id^='dismiss_recommendation_banner
 doaj.triage.questions.AllQuestionsDoneSections = $("[id^='all_questions_done']");
 doaj.triage.rejectionRecommendedSectionsDismissed = false;
 doaj.triage.questions.showRejectionRecommendedBanners = function () {
-    if (!doaj.triage.recommendation.wasAnnouncedBefore){
+    if (!doaj.triage.recommendation.wasAnnouncedBefore) {
         doaj.triage.questions.rejectionRecommendedSections._show();
         doaj.triage.questions.goToOverviewSRLinks._show();
         doaj.triage.questions.dismissBtns._show();
@@ -392,7 +391,7 @@ doaj.triage.questions.dismissBtns.on("click", function () {
     doaj.triage.questions.hideRejectionRecommendedBanners();
     doaj.triage.questions.rejectionRecommendedSectionsDismissed = true;
     doaj.triage.recommendation.setWasAnnouncedBefore(true);
-    if (doaj.triage.questions.currentQuestion.answer && doaj.triage.recommendation.wasAnnouncedBefore){
+    if (doaj.triage.questions.currentQuestion.answer && doaj.triage.recommendation.wasAnnouncedBefore) {
         doaj.triage.questions.currentQuestion.activateNext();
     }
 })
@@ -411,8 +410,6 @@ doaj.triage.questions.hideAllQuestionsDoneBanner = function () {
     doaj.triage.questions.goToOverviewSRLinks._hide();
     $("#triage-announcement").text();
 }
-
-
 
 
 doaj.triage.questions.answerIcons = {
@@ -535,18 +532,26 @@ doaj.triage.questions.Question = class {
             that.setConditionalStatus($(this));
         });
 
-        this.$changedValues = [];
-
         // Subclass fields must exist before restoring answers or binding events.
         this._initQuestion();
+
+        this.$dynamicValues = {};
+        this.$valueInputs = this.$wrapper.find("input[data-value]");
+
+        this.$valueInputs.each((_, field) => {
+            const $field = $(field);
+
+            this.$dynamicValues[field.id] = {
+                prev: $field.val(),
+                new: undefined
+            };
+        });
 
         this.answer = this.checkAnswered();
 
         if (this.answer) {
             this.$continueBtn.addClass("checked");
         }
-
-        this.$valueInputs = this.$wrapper.find("input[data-value]");
 
         this._setupEvents();
     }
@@ -587,7 +592,7 @@ doaj.triage.questions.Question = class {
         const question = this;
 
         this.$valueInputs.on("change", function () {
-            question.$changedValues.push($(this));
+            question.$dynamicValues[this.id].new = $(this).val();
         });
 
         this.$conditionalTriggers.on("change", function () {
@@ -616,19 +621,32 @@ doaj.triage.questions.Question = class {
             question.$wrapper.find(`[data-conditional-id="${conditional}"]`)._hide();
         }
     }
+    restoreDynamicValues() {
+        this.$valueInputs.each((_, input) => {
+            const values = this.$dynamicValues[input.id];
+
+            $(input).val(values.prev);
+            values.new = undefined;
+        });
+    }
 
     updateDynamicValues() {
-        this.$changedValues.forEach(($input) => {
-            const value_name = $input.attr("data-value");
-            const val = $input.val();
+        this.$valueInputs.each((_, input) => {
+            const values = this.$dynamicValues[input.id];
+
+            if (values.new === undefined) return;
+
+            const value_name = $(input).attr("data-value");
 
             $(document)
                 .find(`[data-value="${value_name}"]`)
                 .not("input")
-                .html(val);
+                .html(values.new);
+
+            values.prev = values.new;
+            values.new = undefined;
         });
 
-        this.$changedValues = [];
     }
 
     _hide_save_reminder() {
@@ -640,7 +658,7 @@ doaj.triage.questions.Question = class {
         doaj.triage.requestSave({
             blocking: true,
             onSuccess: () => {
-                if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore ){
+                if (!doaj.triage.recommendation.isRecommendationActive() || doaj.triage.recommendation.wasAnnouncedBefore) {
                     console.log("Yes l.564")
                     doaj.triage.questions.currentQuestion.activateNext();
                 }
@@ -659,6 +677,7 @@ doaj.triage.questions.Question = class {
         this.$continueBtn.removeClass("checked");
         this.$changeAnswerBtn.parent()._hide();
 
+        this.restoreDynamicValues();
         doaj.triage.requestSave();
     }
 
@@ -758,8 +777,7 @@ doaj.triage.questions.Question = class {
 
         if (next) {
             next.activate();
-        }
-        else {
+        } else {
             doaj.triage.questions.showAllQuestionsDoneBanner();
             this.scrollTo();
         }
@@ -778,7 +796,7 @@ doaj.triage.questions.Question = class {
         ];
 
         return ordered.find(q => !q.answer)
-                || ordered.find(q => q.answer?.val() === "later");
+            || ordered.find(q => q.answer?.val() === "later");
     }
 
     deactivate() {
@@ -1156,8 +1174,7 @@ const hash_decoded = decodeURIComponent(hash.slice(1));
 if (hash && document.getElementById(hash_decoded)) {
     Question.getByName(hash_decoded).activate();
     history.replaceState(null, "", location.pathname + location.search);
-}
-else if ($firstUnanswered) {
+} else if ($firstUnanswered) {
     $firstUnanswered.activate();
 } else {
     Question.$all[0].activate();
