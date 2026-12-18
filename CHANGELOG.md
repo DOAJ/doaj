@@ -2,6 +2,11 @@
 
 **Note, issue refs on the doajPM (project management) board aren't public.**
 
+### 8.8.0
+Permit multiple affiliations in article metadata, and migrate existing articles to the new format (API v4.1.0)
+https://github.com/DOAJ/doajPM/issues/2959
+https://github.com/DOAJ/doajPM/issues/4523
+
 ### 8.7.11
 Static pages update
 

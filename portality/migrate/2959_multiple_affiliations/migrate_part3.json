@@ -1,0 +1,54 @@
+{
+  "batch": 1000,
+  "types": [
+    {
+      "type": "article",
+      "init_with_model": false,
+      "keepalive": "10m",
+      "query": {
+        "query": {
+          "bool": {
+            "filter": [
+              {
+                "exists": {
+                  "field": "bibjson.author.affiliation.exact"
+                }
+              }
+            ],
+            "should": [
+              {
+                "prefix": {
+                  "id.exact": "b"
+                }
+              },
+              {
+                "prefix": {
+                  "id.exact": "c"
+                }
+              },
+              {
+                "prefix": {
+                  "id.exact": "d"
+                }
+              },
+              {
+                "prefix": {
+                  "id.exact": "e"
+                }
+              },
+              {
+                "prefix": {
+                  "id.exact": "f"
+                }
+              }
+            ],
+            "minimum_should_match": 1
+          }
+        }
+      },
+      "functions": [
+        "portality.migrate.2959_multiple_affiliations.operations.migrate_affiliations"
+      ]
+    }
+  ]
+}
