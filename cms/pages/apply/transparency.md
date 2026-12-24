@@ -265,6 +265,7 @@ This work is licensed under a [CC BY 4.0](https://creativecommons.org/licenses/b
 Version 5.0 is available in the following languages:
 
 - [Korean](https://drive.google.com/file/d/1Jh7a8mMcqcSDSnUswe-Oa-etxght1ar_/view?usp=sharing)
+- [Ukrainian](https://drive.google.com/file/d/1ZAj9ri_OQme4bj8lcgv5HOgQnIcttC8g/view?usp=sharing)
 
 Version 4.0 is available in the following languages:
 
