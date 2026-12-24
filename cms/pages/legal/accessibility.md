@@ -31,6 +31,7 @@ We know some parts of this website may not be fully accessible:
 
 We have recently fixed:
 
+- Font-size zooming via browser settings.
 - Added alt text to the 'Skip to main content' button
 - Made sure all navbars are accessible for keyboard-only users
 - Radio buttons in the application form are now focusable
@@ -43,7 +44,7 @@ We have recently fixed:
 Fixes that are in progress after a review of the changes laid out in WCAG 2.2:
 
 - on our forms, start using 'aria-describedby' for hint/help text
-- Font-size zooming via browser settings.
+
 
 We are continuing to update this document as we find and fix accessibility issues.
 
@@ -101,9 +102,4 @@ This website was last tested on **14 April 2025**. An independent organisation, 
 
 ## Changes to this document 
 
-- 4 August 2026: Added alt text to the 'Skip to main content' button
-- 11 September 2025: made radio buttons on search focusable
-- 4 August 2025: added the VPAT statement and updated the last tested date
-- 28 September 2024: moved the ReCAPTCHA work to completed and added a problem with radio buttons in search to the in progress list
-- 06 September 2024: added details on things we have fixed; removed references to the PDFs and the blog, which are not covered by this statement; added the last point to the Non-compliance section; updated compliance status
-- 20 December 2021: updated target date to meet accessibility standards to January 2021. 
+All changes can be viewed on the [GitHub commit history](https://github.com/DOAJ/doaj/commits/static_pages/cms/pages/legal/accessibility.md) for this page. 

@@ -111,7 +111,12 @@
                                     {% if author.orcid_id %}
                                         <dd><a href="{{author.orcid_id}}" target="_blank" rel="noopener">ORCiD</a></dd>
                                     {% endif %}
-                                    {% if author.affiliation %}
+                                    {% if author.affiliations %}
+                                        {% for aff in author.affiliations %}
+                                            <dd>{{aff}}</dd>
+                                        {% endfor %}
+                                    {% elif author.affiliation %}
+                                        {# legacy single affiliation, until the 2959 migration has run #}
                                         <dd>{{author.affiliation}}</dd>
                                     {% endif %}
                                 {% endfor %}
