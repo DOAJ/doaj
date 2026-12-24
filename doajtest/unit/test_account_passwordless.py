@@ -313,6 +313,7 @@ class TestPasswordlessLoginNext(DoajTestCase):
             email='next@example.com',
             roles=['publisher']
         )
+        self.test_account.set_password('password123')  # accounts without one can't log in (#4184)
         self.test_account.save(blocking=True)
 
     def tearDown(self):

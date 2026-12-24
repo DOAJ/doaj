@@ -136,7 +136,8 @@ class AccountService:
             raise exceptions.ArgumentException("Required parameters not available.")
 
         account = Account.pull_by_email(tok_email)
-        if not account:
+        # no password = registration not completed: must look the same as no account (#4184)
+        if not account or not account.has_password():
             raise exceptions.NoSuchObjectException("Account not recognised.")
 
         if not account.is_login_code_valid(tok_code):

@@ -708,14 +708,19 @@ class EmailAvailable(object):
     """
     ~~EmailAvailable:FormValidator~~
     """
-    def __init__(self, message=None):
+    def __init__(self, message=None, allow_incomplete=False):
         if not message:
             message = "Email address is already in use"
         self.message = message
+        self.allow_incomplete = allow_incomplete
 
     def __call__(self, form, field):
         if field.data is not None:
             existing = Account.email_in_use(field.data)
+            if existing is True and self.allow_incomplete and not current_user.is_authenticated:
+                # the public must not be able to tell an unfinished registration from a new email (#4184)
+                account = Account.pull_by_email(field.data)
+                existing = account is None or account.has_password()
             if existing is True:
                 raise validators.ValidationError(self.message)
 
