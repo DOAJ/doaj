@@ -5,6 +5,7 @@ title: Publisher supporter model
 section: Support
 sticky_sidenav: true
 toc: true
+data_file: sponsors.yml
 featuremap:
  - ~~PublisherSupporters:Fragment->PublisherSupporterSidenav:Template~~
  - ~~->PublisherSupportersData:Template~~
