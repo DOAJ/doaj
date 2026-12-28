@@ -1,0 +1,25 @@
+Level,Hierarchical structure,Code,Parent,Class title,Class definition
+1,Division,RDF00,,Multidisciplinary,Custom subject added by DOAJ
+4,Subclass (Field),RDF2080137,RDF20801,Energy efficiency,Custom subject added by DOAJ
+3,Class,RDF21231,RDF212,Military science and technology,Custom subject added by DOAJ
+4,Subclass (Field),RDF3059930,RDF30599,Arctic medicine,Custom subject added by DOAJ
+4,Subclass (Field),RDF3059931,RDF30599,Tropical medicine,Custom subject added by DOAJ
+3,Class,RDF50299,RDF502,Other economics and business administration,"Custom subject added by DOAJ, seemed to be oversight by Statistics Canada"
+4,Subclass (Field),RDF5029930,RDF50299,Hospitality and food services,Custom subject added by DOAJ
+4,Subclass (Field),RDF5049937,RDF50499,Sports and recreation,Custom subject added by DOAJ
+4,Subclass (Field),RDF5050155,RDF50501,Islamic law,Custom subject added by DOAJ
+4,Subclass (Field),RDF5080138,RDF50801,Translating and interpreting,Custom subject added by DOAJ
+4,Subclass (Field),RDF5080199,RDF50801,"Communication and media studies, n.e.c.",Custom subject added by DOAJ
+4,Subclass (Field),RDF6010105,RDF60101,European history,Customized the name of the subject because custom subjects for regional histories of Europe were added.
+4,Subclass (Field),RDF6010144,RDF60101,History of Central Europe,Custom subject added by DOAJ
+4,Subclass (Field),RDF6010145,RDF60101,History of Eastern Europe,Custom subject added by DOAJ
+4,Subclass (Field),RDF6010146,RDF60101,History of Northern Europe,Custom subject added by DOAJ
+4,Subclass (Field),RDF6010147,RDF60101,History of Southern Europe,Custom subject added by DOAJ
+4,Subclass (Field),RDF6010148,RDF60101,History of Western Europe,Custom subject added by DOAJ
+4,Subclass (Field),RDF6020143,RDF60201,Slavic languages,Custom subject added by DOAJ
+4,Subclass (Field),RDF6020360,RDF60203,German literatures,Custom subject added by DOAJ
+4,Subclass (Field),RDF6020361,RDF60203,Italian literatures,Custom subject added by DOAJ
+4,Subclass (Field),RDF6020362,RDF60203,Portuguese literatures,Custom subject added by DOAJ
+4,Subclass (Field),RDF6020363,RDF60203,Spanish literatures,Custom subject added by DOAJ
+4,Subclass (Field),RDF6040606,RDF60406,Theater,"DOAJ customized subject name, from ""Theater intepretation"" to ""Theater."""
+4,Subclass (Field),RDF6040736,RDF60407,Drawing and illustration,Custom subject added by DOAJ
