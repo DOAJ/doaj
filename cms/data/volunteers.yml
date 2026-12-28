@@ -373,6 +373,14 @@ ass_ed:
   language: Spanish, English
   photo: "Margalejo.jpeg"
 
+- name: Jean Paul Castillo
+  area: Technology, Management and Scientometrics
+  year_since:
+  city: Lima
+  country: Peru
+  language: Spanish, English
+  photo: "JPCastillo.jpeg"
+
 - name: Jinjin Liu
   area: Social Sciences, Medicine
   year_since:
