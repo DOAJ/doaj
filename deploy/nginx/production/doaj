@@ -41,6 +41,8 @@ map $http_user_agent $block_bots {
     ~*UptimeRobot 0;
     ~*ToweyaBot 0;
     ~*(bot|spider) 1;
+    # Scraper making DOI lookups on /api/search from ~100k IPs, so rate limits per IP don't catch it (2026-12-28)
+    "~Windows NT 10\.0; Win64; x64.*Chrome/131\.0\.0\.0 Safari/537\.36$" 1;
 }
 
 # For public site components, try all servers

@@ -12,6 +12,11 @@ from portality.core import app
 
 blueprint = Blueprint('status', __name__)
 
+# Timeouts in seconds for the requests made by the status page. If every one of them is hit, the total must stay below
+# the gunicorn worker timeout (40s), or the worker is killed and the page is a 500 rather than a report of what's wrong
+PING_TIMEOUT = 3
+ES_QUERY_TIMEOUT = 5
+
 
 @blueprint.route('/stats')
 @util.jsonp
@@ -84,11 +89,15 @@ def status():
         if not addr.startswith('http'): addr = 'http://' + addr
         addr += url_for('.stats')
         try:
-            r = requests.get(addr)
-        except ConnectionError:
-            app_note = "UNREACHABLE: " + addr
+            r = requests.get(addr, timeout=PING_TIMEOUT)
+            res['ping']['apps'][addr] = r.status_code if r.status_code != 200 else r.json()
+        except requests.exceptions.RequestException as e:
+            # covers timeouts and refused connections, as well as a response that isn't JSON
+            res['ping']['apps'][addr] = 'UNREACHABLE: ' + type(e).__name__
+            res['stable'] = False
+            app_unreachable += 1
+            app_note = str(app_unreachable) + ' APPS UNREACHABLE'
             continue
-        res['ping']['apps'][addr] = r.status_code if r.status_code != 200 else r.json()
         try:
             if res['ping']['apps'][addr].get('inode_used_pc',0) >= 95:
                 inodes_high += 1
@@ -120,10 +129,8 @@ def status():
         if not isinstance(eddr, str):
             es_addr = f'http://{eddr["host"]}:{eddr["port"]}'
         try:
-            r = requests.get(es_addr, timeout=3)
+            r = requests.get(es_addr, timeout=PING_TIMEOUT)
             res['ping']['indices'][es_addr] = r.status_code
-            res['stable'] = r.status_code == 200
-
             if r.status_code != 200:
                 raise Exception('ES is not OK - status is {}'.format(r.status_code))
         except Exception as e:
@@ -134,15 +141,16 @@ def status():
 
     # query ES for cluster health and nodes up (uses second ES host in config)
     try:
-        es = requests.get(es_addr + '/_stats').json()
+        es = requests.get(es_addr + '/_stats', timeout=ES_QUERY_TIMEOUT).json()
         res['index'] = { 'cluster': {}, 'shards': { 'total': es['_shards']['total'], 'successful': es['_shards']['successful'] }, 'indices': {} }
         for k, v in es['indices'].items():
             res['index']['indices'][k] = { 'docs': v['primaries']['docs']['count'], 'size': int(math.ceil(v['primaries']['store']['size_in_bytes']) / 1024 / 1024) }
         try:
-            ces = requests.get(es_addr + '/_cluster/health')
+            ces = requests.get(es_addr + '/_cluster/health', timeout=ES_QUERY_TIMEOUT)
             res['index']['cluster'] = ces.json()
-            res['stable'] = res['index']['cluster']['status'] == 'green'
-            if res['index']['cluster']['status'] != 'green': cluster_note = 'CLUSTER UNSTABLE'
+            if res['index']['cluster']['status'] != 'green':
+                res['stable'] = False
+                cluster_note = 'CLUSTER UNSTABLE'
         except:
             res['stable'] = False
             cluster_note = 'CLUSTER UNSTABLE'
