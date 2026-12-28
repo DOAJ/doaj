@@ -403,13 +403,6 @@ ass_ed:
   language: Spanish, English
   featured: true
   photo: "Julio.jpg"
-  
-- name: Juyeon Park
-  area: Library Science
-  year_since:
-  city: Seoul
-  country: Korea
-  language: Korean, English
 
 - name: Kamila Kokot-Kanikuła
   area: Library Science
