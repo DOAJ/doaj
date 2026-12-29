@@ -52,6 +52,10 @@ We are continuing to update this document as we find and fix accessibility issue
 
 A [VPAT statement for this website](https://docs.google.com/document/d/1oJOBP7cGNMzq7x2SXyVuAtgwoL2at9t5zlNBUY73mzA/edit?usp=sharing) is available.
 
+## Americans with Disabilities Act (ADA) Title II information
+
+DOAJ has a plan in place for DOAJ's public site to be fully compliant with the [United States Department of Justice’s final rule updating its regulations for Title II of the Americans with Disabilities Act (ADA)](https://www.ada.gov/resources/2024-03-08-web-rule/). DOAJ's public site will be fully WCAG 2.2 AA compliant (above the statutory requirement of WCAG 2.1 AA) by the end of 2027. All current instances of noncompliance with WCAG 2.2 AA are documented in a [VPAT](https://docs.google.com/document/d/1oJOBP7cGNMzq7x2SXyVuAtgwoL2at9t5zlNBUY73mzA/edit?usp=sharing). 
+
 ## Feedback and contact information
 
 If you need information on this website in a different format like accessible PDF, large print, easy read, audio recording or braille:
