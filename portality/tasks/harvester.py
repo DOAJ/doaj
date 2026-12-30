@@ -1,3 +1,4 @@
+import traceback
 from datetime import datetime
 
 from portality import models
@@ -59,14 +60,24 @@ class HarvesterBackgroundTask(BackgroundTask):
         logger = BGHarvesterLogger(self.background_job)
         accs = app.config.get("HARVEST_ACCOUNTS", [])
         harvester_workflow = workflow.HarvesterWorkflow(logger)
+        failed = []
         for account_id in accs:
-            harvester_workflow.process_account(account_id)
+            # a source being down for one account must not stop the accounts after it
+            try:
+                harvester_workflow.process_account(account_id)
+            except Exception:
+                logger.log(traceback.format_exc())
+                self.background_job.add_audit_message(traceback.format_exc())
+                failed.append(account_id)
 
         report = Report.write_report()
         logger.log(report)
         logger.close()
 
         # self.background_job.add_audit_message(report)
+
+        if failed:
+            raise BackgroundException("Harvest failed for account(s): {x}".format(x=", ".join(failed)))
 
     def cleanup(self):
         """
