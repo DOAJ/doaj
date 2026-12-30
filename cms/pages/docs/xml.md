@@ -37,7 +37,9 @@ Here is a table of each element in the DOAJ XML file. It shows you whether or no
 | Issue number       | Optional, max. 1                                                            |
 | Start page         | Optional, max. 1                                                            |
 | End page           | Optional, max. 1                                                            |
+| eLocation ID       | Optional, max. 1                                                            |
 | DOI                | Optional, max. 1                                                            |
+| Identifiers        | Optional, 1 or more `identifier` elements. Each has a `type` of `handle`, `ark`, `urn`, `dor`, `purl` or `other`; for `other`, give the identifier's name in a `name` attribute. Handles, ARKs, URNs and PURLs must be correctly formatted (e.g. `20.500.12345/678`, `ark:/12345/abc`, `urn:nbn:de:1234-5678`, a full `https://` URL for a PURL) or the article will be rejected. |
 | Document type      | Optional, max. 1                                                            |
 | **Title**          | Required, 1 or more                                                         |
 | Authors            | Optional                                                                    |
@@ -67,7 +69,12 @@ The example file below contains only one record.
     <issue>2</issue>
     <startPage>1234</startPage>
     <endPage>1235</endPage>
+    <eLocationId>e1234</eLocationId>
     <doi>1234567</doi>
+    <identifiers>
+      <identifier type="handle">20.500.12345/678</identifier>
+      <identifier type="other" name="local-id">BM-98-2-1234</identifier>
+    </identifiers>
     <publisherRecordId>12345</publisherRecordId>
     <documentType>article</documentType>
     <title language="eng">Roses and Lilies</title>
@@ -118,7 +125,7 @@ The [doajArticles.xsd](http://doaj.org/static/doaj/doajArticles.xsd) file specif
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema 
-           version = "1.3"
+           version = "1.4"
            xmlns:xs="http://www.w3.org/2001/XMLSchema" 
            xmlns:iso_639-2b="http://doaj.org/schemas/iso_639-2b/1.1">
   
@@ -176,7 +183,35 @@ The [doajArticles.xsd](http://doaj.org/static/doaj/doajArticles.xsd) file specif
       <xs:element name="issue" type="xs:string" minOccurs="0" />
       <xs:element name="startPage" type="xs:string" minOccurs="0" />
       <xs:element name="endPage" type="xs:string" minOccurs="0" />
+      <xs:element name="eLocationId" type="xs:string" minOccurs="0" />
       <xs:element name="doi" type="xs:string" minOccurs="0" />
+      <xs:element name="identifiers" minOccurs="0" maxOccurs="1">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="identifier" minOccurs="1" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:simpleContent>
+                  <xs:extension base="xs:string">
+                    <xs:attribute name="type" use="required">
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:enumeration value="handle" />
+                          <xs:enumeration value="ark" />
+                          <xs:enumeration value="urn" />
+                          <xs:enumeration value="dor" />
+                          <xs:enumeration value="purl" />
+                          <xs:enumeration value="other" />
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:attribute>
+                    <xs:attribute name="name" type="xs:string" use="optional" />
+                  </xs:extension>
+                </xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="publisherRecordId" type="xs:string" minOccurs="0" />
       <xs:element name="documentType" type="xs:string" minOccurs="0" />
       <xs:element name="title" minOccurs="1" maxOccurs="unbounded">

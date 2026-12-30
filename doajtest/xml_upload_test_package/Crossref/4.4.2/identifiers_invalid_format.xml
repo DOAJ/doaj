@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<doi_batch version="4.4.2" xmlns="http://www.crossref.org/schema/4.4.2"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.crossref.org/schema/4.4.2 http://www.crossref.org/schemas/crossref4.4.2.xsd">
+    <head>
+        <doi_batch_id>td-identifiers-bad-format-4.4.2</doi_batch_id>
+        <timestamp>202405010000</timestamp>
+        <depositor>
+            <depositor_name>your name</depositor_name>
+            <email_address>your@email.com</email_address>
+        </depositor>
+        <registrant>WEB-FORM</registrant>
+    </head>
+    <body>
+
+        <!-- a record with a malformed Handle: valid against the Crossref schema, rejected by DOAJ's identifier format check -->
+        <journal>
+            <journal_metadata>
+                <full_title>Article Identifiers</full_title>
+                <abbrev_title>AI</abbrev_title>
+                <issn media_type="print">1111-1111</issn>
+                <issn media_type="electronic">2222-2222</issn>
+            </journal_metadata>
+            <journal_issue>
+                <publication_date media_type="print">
+                    <month>5</month>
+                    <day>1</day>
+                    <year>2024</year>
+                </publication_date>
+                <journal_volume>
+                    <volume>3</volume>
+                </journal_volume>
+                <issue>2</issue>
+            </journal_issue>
+            <journal_article publication_type="full_text">
+                <titles>
+                    <title>Identifiers with a malformed handle from Crossref 4.4.2 XML</title>
+                </titles>
+                <contributors>
+                    <person_name sequence="first" contributor_role="author">
+                        <given_name>Bob</given_name>
+                        <surname>Surname</surname>
+                    </person_name>
+                </contributors>
+                <publication_date media_type="print">
+                    <month>5</month>
+                    <day>1</day>
+                    <year>2024</year>
+                </publication_date>
+                <publisher_item>
+                    <item_number item_number_type="handle">not-a-handle</item_number>
+                </publisher_item>
+                <doi_data>
+                    <doi>10.1234/td-ids-crossref-bad-format-4.4.2</doi>
+                    <resource>https://example.com/testdrive/crossref-bad-format-4.4.2</resource>
+                </doi_data>
+            </journal_article>
+        </journal>
+
+    </body>
+</doi_batch>

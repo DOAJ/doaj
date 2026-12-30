@@ -73,8 +73,38 @@
    <xs:element name="issue" type="xs:string" minOccurs="0"/>
    <xs:element name="startPage" type="xs:string" minOccurs="0"/>
    <xs:element name="endPage" type="xs:string" minOccurs="0"/>
+   <xs:element name="eLocationId" type="xs:string" minOccurs="0"/>
 
    <xs:element name="doi" type="xs:string"  minOccurs="0"/>
+
+   <!-- additional persistent identifiers. For type="other", give the identifier's name in the "name" attribute -->
+   <xs:element name="identifiers" minOccurs="0" maxOccurs="1">
+    <xs:complexType>
+     <xs:sequence>
+      <xs:element name="identifier" minOccurs="1" maxOccurs="unbounded">
+       <xs:complexType>
+        <xs:simpleContent>
+         <xs:extension base="xs:string">
+          <xs:attribute name="type" use="required">
+           <xs:simpleType>
+            <xs:restriction base="xs:string">
+             <xs:enumeration value="handle"/>
+             <xs:enumeration value="ark"/>
+             <xs:enumeration value="urn"/>
+             <xs:enumeration value="dor"/>
+             <xs:enumeration value="purl"/>
+             <xs:enumeration value="other"/>
+            </xs:restriction>
+           </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="name" type="xs:string" use="optional"/>
+         </xs:extension>
+        </xs:simpleContent>
+       </xs:complexType>
+      </xs:element>
+     </xs:sequence>
+    </xs:complexType>
+   </xs:element>
             
    <xs:element name="publisherRecordId" type="xs:string" minOccurs="0"/>
 

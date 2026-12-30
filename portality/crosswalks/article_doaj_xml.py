@@ -186,6 +186,23 @@ class DOAJXWalk(object):
         if doi is not None:
             bibjson.add_identifier(bibjson.DOI, doi)
 
+        # eLocation ID
+        elocation = _element(record, "eLocationId")
+        if elocation is not None:
+            bibjson.add_identifier(bibjson.ELOCATION, elocation)
+
+        # additional identifiers (handle, ark, ...); "other" ones carry their name in the "name" attribute
+        idsel = record.find("identifiers")
+        if idsel is not None:
+            for idel in idsel.findall("identifier"):
+                value = (idel.text or "").strip()
+                if value == "":
+                    continue
+                idtype = idel.get("type")
+                if idtype == bibjson.OTHER:
+                    idtype = idel.get("name") or bibjson.OTHER
+                bibjson.add_other_identifier(idtype, value)
+
         # publisher record id
         pri = _element(record, "publisherRecordId")
         if pri is not None:

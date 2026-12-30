@@ -18,8 +18,9 @@ SHARED_BIBJSON = {
             "structs" : {
                 "identifier" : {
                     "fields" : {
-                        "type" : {"coerce" : "unicode_lower", "allowed_values": constants.ALLOWED_ARTICLE_IDENT_TYPES},
-                        "id" : {"coerce" : "unicode"}
+                        "type" : {"coerce" : "unicode_lower", "allowed_values": constants.ALLOWED_ARTICLE_MODEL_IDENT_TYPES},
+                        "id" : {"coerce" : "unicode"},
+                        "other_name" : {"coerce" : "unicode"}  # only for type "other"
                     }
                 },
                 "link" : {
