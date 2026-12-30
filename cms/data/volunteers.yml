@@ -287,6 +287,7 @@ ass_ed:
   city: Valencia
   country: Spain
   language: Spanish, English
+  photo: "Débora Domingo Calabuig copy.jpeg" 
 
 - name: Derya Azer Karaa
   area: Academic Publishing
@@ -373,6 +374,14 @@ ass_ed:
   language: Spanish, English
   photo: "Margalejo.jpeg"
 
+- name: Jean Paul Castillo
+  area: Technology, Management and Scientometrics
+  year_since:
+  city: Lima
+  country: Peru
+  language: Spanish, English
+  photo: "JPCastillo.jpeg"
+
 - name: Jinjin Liu
   area: Social Sciences, Medicine
   year_since:
@@ -403,13 +412,6 @@ ass_ed:
   language: Spanish, English
   featured: true
   photo: "Julio.jpg"
-  
-- name: Juyeon Park
-  area: Library Science
-  year_since:
-  city: Seoul
-  country: Korea
-  language: Korean, English
 
 - name: Kamila Kokot-Kanikuła
   area: Library Science
@@ -589,6 +591,13 @@ ass_ed:
   country: Ethiopia
   language: English, Arabic, Amharic
   photo: "Musa_Ali.jpg"
+  
+- name: Nadia McGowan
+  area: Media
+  year_since:
+  city: Valencia
+  country: Spain
+  language: English, Spanish, Catalan
   
 - name: Natalia Mikołajczak
   area: Food Science, Publication Ethics
