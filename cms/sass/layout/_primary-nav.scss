@@ -203,7 +203,8 @@
 
       > li {
         display: block;
-        width: 100%;
+        // full width minus sum or margins
+        width: calc(100% - 1.875rem);
         border-bottom: 1px solid rgba(255, 255, 255, 20%);
 
         > a,
