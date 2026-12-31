@@ -30,7 +30,7 @@
 // 79.9375em matches the primary nav's breakpoint (see _primary-nav.scss) -
 // keep these in step, since they gate the same desktop/mobile nav split.
 
-@media (max-width: 79.9375em) {
+@media (max-width: 1479px) {
   .secondary-nav {
     height: 75px;
   }
@@ -101,7 +101,7 @@
 }
 
 .secondary-nav__item_mobile {
-  @media (min-width: 79.9375em) {
+  @media (min-width: 1480px) {
     display: none;
   }
 }
